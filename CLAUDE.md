@@ -8,6 +8,8 @@
 ## Contraerea
 - `core.js`: simulazione pura senza grafica (volo, danni per componente, missioni, difficoltà, officina).
 - `scena.js`: mondo 3D (Three.js r128). `index.html`: interfaccia, comandi, audio, ciclo di gioco.
+- `pianificazione.html` e `piano.js`: modalità vista dall'alto (prototipo su Londra). `piano.js` è simulazione pura e riusa `Game` di `core.js`; progressi in `contraerea3d`, campo `piano`.
+- Dopo ogni modifica a `piano.js`, al volo o alle bombe: `node contraerea/test/pianificazione.js`.
 - Il cannone spara salve di due colpi (`SALVA` in `core.js`); l'officina spiega ogni miglioria con i valori calcolati da `UP`: se cambi un effetto, aggiorna `cosa` e `dati`.
 - Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
 

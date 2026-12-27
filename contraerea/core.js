@@ -127,7 +127,7 @@ class Game{
   axes(p);for(let i=0;i<3;i++){p.vel[i]=p.F[i]*p.v;p.pos[i]+=p.vel[i]*dt}if(p.doom){p.vel[1]-=8;p.pos[1]-=8*dt}
   if(p.pos[1]<4){p.dead=1;if(p.a===V&&!p.doom){this.hurt(9,p.pos[0],p.pos[2])}else this.credit(p);this.emit('crash',{p,big:p.a===V||p.load>0})}
   const far=Math.hypot(p.pos[0],p.pos[2]);
-  if(p.age>4&&(p.pos[2]>260||far>1350||p.away&&far>900)){p.dead=1;if(p.doom)return;if(p.away){this.fled++;this.score+=Math.round(p.t.pt*.6*this.mul);this.emit('fled',{p})}
+  if(p.age>4&&(p.pos[2]>(this.fondo||260)||far>1350||p.away&&far>900)){p.dead=1;if(p.doom)return;if(p.away){this.fled++;this.score+=Math.round(p.t.pt*.6*this.mul);this.emit('fled',{p})}
    else if(p.a===C){this.through++;this.emit('pass',{p});if(this.through>this.m.stop)this.end(-1)}}}
  drop(p,k){const e=(1-(p.pilot<=.65?.4:1)*p.tail)*90+(k===0?16:8),R=this.rnd;let v;
   if(k===2)v=[p.F[0]*36,0,p.F[2]*36];else if(k===1)v=p.vel.slice();else v=[p.vel[0],0,p.vel[2]];

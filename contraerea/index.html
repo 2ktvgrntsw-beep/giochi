@@ -60,6 +60,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 .big{font-size:34px;color:var(--red);letter-spacing:3px;line-height:1.1}
 .up{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #cbbd9c;line-height:1.2}.up div{flex:1}.up small{display:block;font-size:15px}.up small b,.pip{white-space:nowrap}#cr{font-size:15px;margin-bottom:6px}.up small b{font-variant-numeric:tabular-nums}.up em{display:block;font-size:14px;color:#55523f}
 .up i{display:inline-block;width:14px;height:8px;margin:0 3px 1px 0;background:#cbbd9c;border-radius:2px}.up i.on{background:var(--olive)}.up button{background:#e2b64c;min-width:94px;padding:0 8px}
+.pian{display:block;margin-top:8px;padding:11px 12px;border-radius:6px;background:var(--olive);color:#fff;text-decoration:none;font-size:15px;line-height:1.2}.pian b{font-size:17px;margin-right:4px}.pian span{white-space:nowrap}
 .ruota{display:none}
 @media (orientation:portrait) and (pointer:coarse){.ruota{display:block;font-weight:700;color:var(--red)}}
 @media (orientation:landscape){
@@ -67,7 +68,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
  .sheet>*{max-width:900px}
  #menu>*,#end>*{margin-left:0;margin-right:0;width:100%}
  #menu,#end{display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;column-gap:18px}
- #menu>*{grid-column:1}#menu #mis{grid-column:2;grid-row:1/7;margin:0;align-self:center}#menu #mis button:first-child{border-top:0}
+ #menu>*{grid-column:1}#menu #mis{grid-column:2;grid-row:1/8;margin:0;align-self:center}#menu #mis button:first-child{border-top:0}
  #end>*{grid-column:1}#end #rs{grid-column:2;grid-row:1/5;align-self:center;margin:0}
  #ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 }
@@ -76,7 +77,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 .row button{white-space:nowrap}
 @media (orientation:landscape) and (max-width:740px){#bat{gap:3px}#bat button{font-size:12.5px}#menu .row{gap:5px}#menu .row button{padding:0 8px;font-size:15px}#menu .row .go{font-size:18px}.up button{min-width:80px;font-size:15px}}
 </style>
-<section class="sheet" id="menu"><div class="top"><h1>Contraerea</h1><span id="tot"></span></div><p class="ruota">Gira il telefono: si gioca in orizzontale.</p>
+<section class="sheet" id="menu"><div class="top"><h1>Contraerea</h1><span id="tot"></span></div><p class="ruota">Gira il telefono: si gioca in orizzontale.</p><a class="pian" href="pianificazione.html"><b>Pianificazione</b> schiera le batterie di Londra <span id="pst"></span></a>
 <div class="seg" id="bat" role="group" aria-label="Battaglia"></div><div id="mis" role="group" aria-label="Missione"></div><p id="md"></p>
 <div class="seg" id="dif" role="group" aria-label="Difficoltà"></div>
 <div class="row"><button id="snd">Audio sì</button><button class="shopb">Officina</button><button id="go" class="go">Ai pezzi</button></div></section>
@@ -90,7 +91,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let st={b:0,m:0,df:0,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{}},G=null,S=null,mode='menu',last=0,endT=0,aim=[0,.3],locked=null,feed=[],msgT=0,W=0,H=0,fireMg=false,zm=false,iL=0,iR=0,slow=0,fr=0,drags=new Map(),from='menu',lag=0,used=0;
 const hc=$('h'),X=hc.getContext('2d'),kS=(d,b,m)=>d+'-'+b+'-'+m,stars=(d,b,m)=>st.s[kS(d,b,m)]||[0,0,0,0,0],nS=a=>a.reduce((x,y)=>x+(y?1:0),0),open_=(b,m)=>m===0||[0,1,2].some(d=>stars(d,b,m-1)[0]);
-const load=o=>{if(o&&o.s&&Array.isArray(o.up)&&o.up.length===5)st={...st,...o}};
+const load=o=>{if(o&&o.s&&Array.isArray(o.up)&&o.up.length===5)st={...st,...o};if(o&&o.piano)st.piano=o.piano};
 try{load(JSON.parse(localStorage.getItem('contraerea3d')))}catch(e){}
 const save=()=>{try{localStorage.setItem('contraerea3d',JSON.stringify(st))}catch(e){}};
 /* ---------- audio ---------- */
@@ -104,7 +105,7 @@ function ui(){const b=BATTLES[st.b];if(!open_(st.b,st.m))st.m=0;const m=b.m[st.m
   $('bat').innerHTML=BATTLES.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===st.b}">${q.n}</button>`).join('');
   $('dif').innerHTML=DIFF.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===st.df}">${q.n}</button>`).join('');
   $('mis').innerHTML=b.m.map((q,i)=>{const o=open_(st.b,i),s=nS(stars(st.df,st.b,i));return`<button data-i="${i}" aria-pressed="${i===st.m}" ${o?'':'disabled'} aria-label="${q.n}, ${s} stelle su 5"><span>${q.n}<small>${q.t}</small></span><span>${o?'★'.repeat(s)+'☆'.repeat(5-s):'Chiusa'}</span></button>`}).join('');
-  $('md').textContent=m.d;$('snd').textContent=st.snd?'Audio sì':'Audio no';document.querySelectorAll('.shopb').forEach(q=>{q.textContent='Officina ('+st.cr+')';q.hidden=mode==='pause'});
+  $('md').textContent=m.d;const ps=st.piano&&st.piano.s&&st.piano.s[st.df];$('pst').textContent=ps?'★'.repeat(nS(ps))+'☆'.repeat(5-nS(ps)):'';$('snd').textContent=st.snd?'Audio sì':'Audio no';document.querySelectorAll('.shopb').forEach(q=>{q.textContent='Officina ('+st.cr+')';q.hidden=mode==='pause'});
   $('menu').hidden=mode!=='menu';$('end').hidden=mode!=='end'&&mode!=='pause';$('shop').hidden=mode!=='shop';$('play').hidden=mode!=='play';$('h').hidden=mode!=='play';
   $('cr').textContent='Crediti: '+st.cr+'. Ne guadagni a ogni missione, anche se perdi; ad Asso il doppio che a Recluta. Se non hai ancora la mira sicura, parti da Caricamento e Carica esplosiva.';
   $('ups').innerHTML=UP.map((q,i)=>{const l=st.up[i],mx=l>=4;return`<div class="up"><div><b>${q.n}</b> <span class="pip">${[0,1,2,3].map(j=>`<i class="${j<l?'on':''}"></i>`).join('')}</span><small>${q.cosa}</small>${q.dati.map(([t,f])=>`<small>${t}: <b>${f(q.v(l),l)}${mx?'':' → '+f(q.v(l+1),l+1)}</b></small>`).join('')}<em>${q.quando}</em></div><button data-u="${i}" ${mx||st.cr<COST[l]?'disabled':''}>${mx?'Massimo':COST[l]+' crediti'}</button></div>`}).join('')}
