@@ -21,6 +21,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#h{pointer
 #msg{position:absolute;left:10px;right:10px;top:14%;text-align:center;color:#fff;pointer-events:none;font-weight:700;font-size:28px;line-height:1.05;text-shadow:0 2px 8px #000c}
 #msg small{display:block;font-size:17px;font-weight:600;margin-top:4px}
 #feed{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:12px;color:#fff;font-size:14px;font-weight:600;line-height:1.3;text-shadow:0 1px 3px #000;pointer-events:none}
+#str{position:absolute;left:max(8px,env(safe-area-inset-left,0px));top:max(8px,env(safe-area-inset-top,0px));display:flex;gap:6px}
+#str button{background:#141612c8;color:#fff;padding:3px 11px;font-size:15px}#str button[aria-pressed=true]{background:#efe6d2;color:var(--ink)}
+#leg{position:absolute;left:max(8px,env(safe-area-inset-left,0px));bottom:4px;background:#141612c8;color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;line-height:1.3;pointer-events:none;max-width:calc(100% - 16px)}#leg i{display:inline-block;width:16px;height:5px;border-radius:2px;margin:0 4px 2px 0}#leg span{margin-right:9px;white-space:nowrap}
+#scheda{position:absolute;inset:0;z-index:3;background:#efe6d2f7;padding:10px 16px 0 max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column}
+#scheda>div{flex:1;overflow-y:auto;min-height:0;max-width:640px}#scheda h2{font-size:22px;line-height:1.05;margin:0 0 4px}#scheda h3{font-size:17px;margin:9px 0 1px;line-height:1.15}#scheda p{margin:2px 0}#scheda li{padding:4px 0;border-top:1px solid #cbbd9c}#scheda li:first-child{border-top:0}
+#scheda>button{background:var(--red);color:#fff;font-size:18px;margin:8px 0 max(10px,env(safe-area-inset-bottom,0px));flex:none;max-width:640px}
+.tac{display:inline-block;border-radius:4px;padding:0 6px;color:#fff;background:#4c5530;font-weight:700;font-size:14px}.pal{display:inline-block;width:13px;height:13px;border-radius:50%;border:3px solid;vertical-align:-2px;background:#55523f}
+.giu{display:block;font-size:14px;line-height:1.2}.giu i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid #0005}
 #pan{background:var(--paper);display:flex;flex-direction:column;padding:8px max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) 12px;padding-top:max(8px,env(safe-area-inset-top,0px));min-height:0}
 #corpo{flex:1;overflow-y:auto;min-height:0}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}.top h1{font-size:20px;line-height:1;margin:0;flex:1}.top a{display:grid;place-items:center;width:42px;height:42px;background:var(--sand);border-radius:6px;color:var(--ink);text-decoration:none;font-size:22px}.top small{display:block;font-size:14px;font-weight:500}
@@ -35,13 +43,13 @@ p{margin:4px 0}ul{list-style:none;margin:2px 0 4px;padding:0;font-size:15px}li{p
 @media (orientation:portrait){body{grid-template:minmax(0,1fr) minmax(0,46%)/minmax(0,1fr)}#pan{padding:8px 14px max(10px,env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<main id="campo"><canvas id="c" aria-label="Mappa di Londra: tocca una postazione"></canvas><canvas id="h" aria-hidden="true"></canvas><div id="msg" role="status"></div><div id="feed" aria-live="polite"></div></main>
+<main id="campo"><canvas id="c" aria-label="Mappa di Londra: tocca una postazione"></canvas><canvas id="h" aria-hidden="true"></canvas><div id="msg" role="status"></div><div id="feed" aria-live="polite"></div><div id="leg" hidden></div><div id="str"><button id="bcop" aria-pressed="true">Coperture</button><button id="bquo" aria-label="Quota della copertura"></button><button id="bgui" aria-label="Come si gioca">?</button></div><section id="scheda" role="dialog" aria-label="Spiegazioni" hidden></section></main>
 <aside id="pan"><div class="top"><a href="index.html" aria-label="Torna al menu">‹</a><h1 id="tit"></h1></div><div id="corpo"></div><div id="pie"></div></aside>
 <script src="three.min.js"></script><script src="core.js"></script><script src="scena.js"></script><script src="piano.js"></script>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const leggi=()=>{try{return JSON.parse(localStorage.getItem('contraerea3d'))||{}}catch(e){return{}}};
-let st=leggi(),df=DIFF[st.df]?st.df:1,G=null,S=null,W=0,H=0,tipo='pes',sel=null,ord=null,vel=1,fermo=false,last=0,endT=0,msgT=0,feed=[],mostraFine=false,panT=0,chiave='',fr=0,lag=0;
+let st=leggi(),df=DIFF[st.df]?st.df:1,G=null,S=null,W=0,H=0,tipo='pes',sel=null,ord=null,vel=1,fermo=false,last=0,endT=0,msgT=0,feed=[],mostraFine=false,cop=true,quo=280,panT=0,chiave='',fr=0,lag=0;
 const hc=$('h'),X=hc.getContext('2d'),vis={x:0,z:0,k:1};
 /* ---------- audio ---------- */
 let ac=null,nb=null;const muto=st.snd===false;
@@ -51,44 +59,73 @@ const noise=(v,f,l)=>{if(!ac||!nb)return;const s=ac.createBufferSource(),q=ac.cr
 const say=(t,s,ms=2400)=>{const m=$('msg');m.textContent=t;if(s){const q=document.createElement('small');q.textContent=s;m.append(q)}clearTimeout(msgT);msgT=setTimeout(()=>m.textContent='',ms)};
 const note=t=>{const u=feed[feed.length-1];if(u&&u[2]===t){u[3]++;u[0]=t+' ×'+u[3];u[1]=4.5;return}feed.push([t,4.5,t,1]);if(feed.length>3)feed.shift()};
 const cielo=()=>{const w=ONDATE[Math.min(ONDATE.length-1,G.wave+1)];S.build(0,w.missione);if(w.notte){S.r.toneMappingExposure=2.7;S.hemi.intensity=.75;S.sun.intensity=.9}}; // dall'alto la notte del gioco principale è troppo scura
-function nuova(){G=new Piano(df);sel=ord=null;endT=0;mostraFine=false;fermo=false;vel=1;feed=[];S.reset();S.id=null;cielo();batterie();pannello();say('Londra, 7 settembre 1940','Scegli una batteria e tocca una postazione')}
+function nuova(){G=new Piano(df);sel=ord=null;endT=0;mostraFine=false;fermo=false;vel=1;feed=[];cop=true;$('scheda').hidden=true;S.reset();S.id=null;cielo();batterie();pannello();say('Londra, 7 settembre 1940','Scegli una batteria e tocca una postazione')}
 const nomi={bf109:'Bf 109',he111:'He 111',ju88:'Ju 88'},dirn=i=>DIR[i][0];
-function ricog(i){return G.ricognizione(i).map(r=>r.k?`<li><b>Da ${dirn(r.dir[0])}</b>: ${r.n} ${GRUPPI[r.k]}, verso ${OBIETTIVI[r.ob][0]}</li>`:`<li><b>Non identificati</b>: da ${dirn(r.dir[0])} o da ${dirn(r.dir[1])}</li>`).join('')}
+const giu=(s,d)=>{const g=giudizio(s);return`<span class="giu"><i style="background:${g[3]}"></i>${d?'da '+d+': ':'rotta '}<b>${g[1]}</b></span>`};
+function ricog(i){return G.ricognizione(i).map(r=>r.k?`<li><b>Da ${dirn(r.dir[0])}</b>: ${r.n} ${GRUPPI[r.k]}, verso ${OBIETTIVI[r.ob][0]}${giu(G.rotta(r.dir[0],r.ob,r.k).salve)}</li>`:`<li><b>Non identificati</b>, una delle due:${r.dir.map(d=>giu(G.ob.reduce((s,_,i)=>s+G.rotta(d,i).salve,0)/G.ob.length,dirn(d))).join('')}</li>`).join('')}
 const stelle=a=>'★'.repeat(a.filter(Boolean).length)+'☆'.repeat(5-a.filter(Boolean).length);
 const btn=(k,t,o={})=>`<button data-k="${k}" ${o.no?'disabled':''} ${o.on===undefined?'':`aria-pressed="${o.on}"`} class="${o.c||''}">${t}</button>`;
 const stato=b=>b.hp<=0?'fuori uso':b.hp<40?'gravi danni':b.hp<80?'danneggiata':'efficiente';
-function schedaBatteria(){const b=sel&&sel.b;if(ord)return`<p><b>${ord.k==='uomini'?'Tocca la batteria che riceve 2 uomini':'Tocca la postazione libera di arrivo'}</b></p>${btn('annulla','Annulla')}`;
- if(!b)return`<p class="nota">${G.fase==='piano'&&!G.bat.length?'Le bombe partono circa 200 m prima dell’obiettivo: conviene stare sulla rotta, a monte.':'Tocca una batteria per i suoi ordini.'}</p>`;
+const perc=(b,u)=>Math.round(cadenza(b,u)*100)+'%';
+function schedaBatteria(){const b=sel&&sel.b;if(ord)return`<p><b>${ord.k==='uomini'?'Tocca la batteria che riceve 2 uomini':'Tocca la postazione libera di arrivo'}</b></p>${ord.k==='uomini'&&ord.b.t!=='cen'?`<p class="nota">${POSTI[ord.b.i].n} scende dal ${perc(ord.b)} al ${perc(ord.b,Math.max(1,ord.b.uom-2))} di cadenza. Chi riceve spara più in fretta.</p>`:''}${btn('annulla','Annulla')}`;
+ if(!b)return`<p class="nota">${G.fase==='attacco'?'Tocca una batteria per darle una priorità di tiro.':`<b>${TIPI[tipo].n}</b>, ${TIPI[tipo].uom} uomini. ${TIPI[tipo].d}`}</p>${G.fase==='pausa'?'<p class="nota">Tocca una batteria per spostare uomini, riparare o muoverla.</p>':''}`;
  const T_=TIPI[b.t];let h=`<b>${POSTI[b.i].n}</b>: ${T_.n.toLowerCase()}<br>Uomini ${b.uom} su ${T_.max}, ${stato(b)} (${Math.round(b.hp)}%)`;
- if(b.t!=='cen'&&b.uom>0&&b.hp>0){const r=Math.round((b.uom/T_.uom)**1.6*100);h+=`<br>Cadenza di tiro ${r}%`+(G.centrale(b)?', mira assistita':'')}
- if(G.fase==='attacco')h+=`<div class="g2">${Object.keys(PRIOR).filter(k=>b.t!=='cen'||k==='auto'||k==='rip').map(k=>btn('pr:'+k,b.t==='cen'&&k==='auto'?'In servizio':PRIOR[k],{on:b.pr===k})).join('')}</div>`;
- else{const nt=`<p class="nota">${b.t==='pes'?'Cerchio: portata a 280 m, la quota dei bombardieri. ':b.t==='leg'?'Cerchio: portata a 150 m, la quota dei caccia. ':'Cerchio: batterie assistite. '}${T_.d}</p>`;
+ if(b.t!=='cen'&&b.uom>0&&b.hp>0){h+=`<br>Cadenza di tiro ${perc(b)}`+(G.centrale(b)?', mira assistita':'')}
+ if(G.fase==='attacco')h+=`<div class="g2">${Object.keys(PRIOR).filter(k=>b.t!=='cen'||k==='auto'||k==='rip').map(k=>btn('pr:'+k,b.t==='cen'&&k==='auto'?'In servizio':PRIOR[k],{on:b.pr===k})).join('')}</div><p class="nota">${b.t==='cen'&&b.pr==='auto'?T_.d:PRIOR_D[b.pr]}</p>`;
+ else{const nt=`<p class="nota">${''}${T_.d}</p>`;
   if(b.nuova)h+='<br>'+btn('togli','Togli, recupera '+T_.costo+' punti');
   else if(G.fase==='pausa')h+=`<div class="g3">${btn('uomini','Sposta 2 uomini<small>1 ordine</small>',{no:!G.puo(1)||b.uom<2})}${btn('ripara','Ripara<small>1 ordine</small>',{no:!G.puo(1)||b.hp>=100})}${btn('trasf','Muovi<small>2 ordini</small>',{no:!G.puo(2)})}</div>`;h+=nt}
  return h}
 function pannello(){const f=G.fase,n=Math.max(1,f==='attacco'?G.wave+1:G.wave+2),w=ONDATE[Math.min(n,3)-1];let h='',p='';
  if(mostraFine){const s=G.stars(),v=G.over>0;$('tit').innerHTML=v?'Londra ha resistito':'Difese travolte';
-  h=`<div class="big" aria-hidden="true">${stelle(s)}</div><p>${DIFF[df].n}. Abbattuti ${G.down}, in fuga ${G.fled}, su ${G.tot}. Uomini persi ${G.persi}.</p><ul id="st">${['Al massimo un obiettivo distrutto',`Integrità almeno 50% (ora ${Math.round(G.hp)}%)`,'Integrità almeno 75%',`Neutralizza il 70% degli aerei (ora ${Math.round((G.down+G.fled)/Math.max(1,G.tot)*100)}%)`,`Non perdere più di 6 uomini (ora ${G.persi})`].map((x,i)=>`<li class="${s[i]?'on':''}">${s[i]?'★':'☆'} ${x}</li>`).join('')}</ul><ul>${G.ob.map(o=>`<li>${o.n}: ${o.hp<=0?'distrutto':Math.round(o.hp)+'%'}</li>`).join('')}</ul><p class="nota">Ogni partita cambia rotte e obiettivi.</p>`;
+  h=`<div class="big" aria-hidden="true">${stelle(s)}</div><p>${DIFF[df].n}. Abbattuti ${G.down}, in fuga ${G.fled}, su ${G.tot}. Uomini persi ${G.persi}.</p><ul id="st">${['Al massimo un obiettivo distrutto',`Integrità almeno 50% (ora ${Math.round(G.hp)}%)`,'Integrità almeno 75%',`Neutralizza il 70% degli aerei (ora ${Math.round((G.down+G.fled)/Math.max(1,G.tot)*100)}%)`,`Non perdere più di 6 uomini (ora ${G.persi})`].map((x,i)=>`<li class="${s[i]?'on':''}">${s[i]?'★':'☆'} ${x}</li>`).join('')}</ul>${rigaRapporto(Math.max(0,G.wave))}<ul>${G.ob.map(o=>`<li>${o.n}: ${o.hp<=0?'distrutto':Math.round(o.hp)+'%'}</li>`).join('')}</ul><p class="nota">Ogni partita cambia rotte e obiettivi.</p>`;
   p=btn('nuova','Nuova partita',{c:'go'})}
  else{$('tit').innerHTML=`Ondata ${n} di 3<small>7 settembre 1940, ${w.ora}</small>`;
   if(f==='piano'||f==='pausa'){
    if(f==='piano'&&!G.bat.length)h+=`<div class="g3">${DIFF.map((d,i)=>btn('df:'+i,d.n,{on:i===df})).join('')}</div>`;
    h+=`<ul>${ricog(G.wave+1)}</ul>${w.notte?'<p class="nota">Di notte si mira peggio: la centrale di tiro vale di più.</p>':''}<b>Punti ${G.punti}</b>${f==='pausa'?`, <b>ordini ${G.ordini}</b>`:''}<div class="g3">${Object.entries(TIPI).map(([k,t])=>btn('t:'+k,`${t.b}<small>${t.costo} punti</small>`,{on:tipo===k,no:G.punti<t.costo})).join('')}</div>`;
+   if(f==='pausa')h=btn('rapp','Rivedi il rapporto')+h;
    p=btn('via',f==='piano'?'Inizia l’attacco':'Prossima ondata',{c:'go',no:!G.bat.length})}
   else{h+=`Integrità ${Math.round(G.hp)}%<div class="barra"><i class="${G.hp<40?'r':''}" style="width:${G.hp}%"></i></div>`;
    p=btn('ferma',fermo?'Riprendi':'Pausa',{on:fermo})+btn('vel',vel===1?'Velocità 1×':'Velocità 2×',{on:vel===2})}
   h+=`<div id="sel">${schedaBatteria()}</div>`}
- const ch=h+'|'+p;if(ch===chiave)return;chiave=ch;const sc=$('corpo').scrollTop;$('corpo').innerHTML=h;$('pie').innerHTML=p;$('corpo').scrollTop=sc}
+ strumenti();const ch=h+'|'+p;if(ch===chiave)return;chiave=ch;const sc=$('corpo').scrollTop;$('corpo').innerHTML=h;$('pie').innerHTML=p;$('corpo').scrollTop=sc}
 $('pan').addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;const[k,v]=q.dataset.k.split(':'),b=sel&&sel.b;audio();
  if(k==='df'){df=+v;const o=leggi();if(o.s){o.df=df;scrivi(o)}return nuova()}
  if(k==='t')tipo=v;if(k==='togli'&&b&&G.togli(b))sel=null;
  if(k==='uomini'||k==='trasf')ord={k,b};if(k==='annulla')ord=null;if(k==='ripara'&&b)G.ripara(b);
  if(k==='pr'&&b)b.pr=v;if(k==='ferma')fermo=!fermo;if(k==='vel')vel=3-vel;
- if(k==='via'){ord=null;G.attacca()}if(k==='nuova')return nuova();batterie();pannello()});
+ if(k==='rapp')return rapporto();if(k==='via'){ord=null;cop=false;G.attacca()}if(k==='nuova')return nuova();batterie();pannello()});
+/* ---------- spiegazioni ---------- */
+const scheda=(h,t)=>{$('scheda').innerHTML=`<div>${h}</div><button>${t}</button>`;$('scheda').hidden=false;$('scheda').lastChild.onclick=()=>{$('scheda').hidden=true;if(G.fase==='attacco')fermo=false;pannello()}};
+const cerchio=c=>`<span class="pal" style="border-color:${c}"></span>`;
+function guida(){if(G.fase==='attacco'){fermo=true;pannello()}scheda(`<h2>Come si gioca</h2>
+<p>Difendi quattro obiettivi per tre ondate. <b>Perdi se ne vengono distrutti due.</b></p>
+<h3>1. Leggi la ricognizione</h3><p>Le frecce sulla mappa indicano da dove arrivano. Arancione: gruppo noto, con obiettivo. Bianca con “?”: una delle due direzioni possibili, ne sarà vera una sola.</p>
+<h3>2. Copri la rotta prima dello sgancio</h3><p>Le bombe partono circa 200 m <b>prima</b> dell’obiettivo, nel punto segnato con una croce. Sparare dopo non serve più. Il colore della rotta dice quanto è coperta: ${GIUDIZI.map(g=>`<span class="giu"><i style="background:${g[3]}"></i><b>${g[1]}</b>: ${g[2]}</span>`).join('')}</p>
+<h3>3. Scegli le batterie</h3>${Object.values(TIPI).map(t=>`<p><span class="tac">${t.b[0]}</span> <b>${t.n}</b>, ${t.costo} punti. ${t.d}</p>`).join('')}
+<h3>4. Durante l’attacco</h3><p>Tocca una batteria per cambiarle priorità. “Al riparo” la salva se è presa di mira, ma smette di sparare. Puoi mettere in pausa quando vuoi.</p>
+<p>${cerchio('#ff8a3c')} bombardiere &nbsp; ${cerchio('#ffd35c')} picchiatore &nbsp; ${cerchio('#8fe0ff')} caccia &nbsp; ${cerchio('#cfd3b0')} in fuga</p>
+<h3>5. Tra le ondate</h3><p>Ricevi ${RINFORZI} punti e ${ORDINI} ordini. Il numero accanto alla lettera sono gli uomini: più uomini, più cadenza. Con 2 uomini in meno un cannone scende dal 100% al ${Math.round((4/6)**1.6*100)}%, con 2 in più sale al ${Math.round((8/6)**1.6*100)}%. Una batteria danneggiata mira peggio.</p>
+<p>${['#4c5530','#a9731d','#b23a22','#191817'].map((c,i)=>`<span class="tac" style="background:${c}">${['P 6','P 6','P 2','✕'][i]}</span> ${['efficiente','danneggiata','in crisi','fuori uso'][i]}`).join(' &nbsp; ')}</p>
+<h3>Mappa</h3><p>Il pulsante <b>Coperture</b> mostra tutti i cerchi insieme; accanto scegli la quota, perché più l’aereo è alto e più il cerchio si stringe. Due dita per ingrandire.</p>`,'Ho capito')}
+function rigaRapporto(w){return'<ul>'+G.m.w[w].map(g=>{const giu_=g.giu||0,sg=g.sg||0,dove=g.a===M?', contro le batterie':g.a===D?', in picchiata':'';let e=`${giu_} abbattuti`+(g.fug?`, ${g.fug} in fuga`:'')+` su ${g.n}`;if(g.a!==M)e+=`; ${sg?sg+(sg>1?' hanno sganciato':' ha sganciato'):'nessuno ha sganciato'}`;return`<li><b>Da ${dirn(g.dir)}</b>: ${g.n} ${GRUPPI[g.k]}${dove}${g.a===L?', verso '+OBIETTIVI[g.ob][0]:''}.<br>${e}.</li>`}).join('')+'</ul>'}
+// un solo consiglio, il più utile: la causa principale dei danni di quest'ondata
+function consiglio(w){const gr=G.m.w[w],pg=gr.filter(g=>g.a!==M&&(g.sg||0)/g.n>=.4).sort((a,b)=>b.sg-a.sg)[0],ko=G.bat.filter(b=>b.hp<40);
+ if(pg&&pg.a===L){const s=salveW[gr.indexOf(pg)];return s<4?`I bombardieri da ${dirn(pg.dir)} hanno trovato una rotta ${giudizio(s)[1]}: servivano più cannoni a monte dell’obiettivo (${OBIETTIVI[pg.ob][0]}), sul lato ${dirn(pg.dir)}.`:`La rotta da ${dirn(pg.dir)} era coperta, ma non è bastato: più uomini ai cannoni o una centrale di tiro vicina aumentano i colpi a segno.`}
+ if(pg)return'I picchiatori sono passati: una mitragliera vicino agli obiettivi e ai cannoni li prende quando scendono.';
+ if(ko.length)return`${ko.map(b=>POSTI[b.i].n).join(' e ')}: in cattivo stato. Ripara (1 ordine) prima di spostarci uomini, e valuta una mitragliera vicina contro i caccia.`;
+ return'Buona difesa. Sposta uomini e cannoni verso le rotte della prossima ondata.'}
+let salveW=[];
+function rapporto(){const w=G.wave;scheda(`<h2>Rapporto sull’ondata ${w+1}</h2>${rigaRapporto(w)}<p><b>Consiglio.</b> ${consiglio(w)}</p><p class="nota">Obiettivi: ${G.ob.map(o=>o.n+' '+(o.hp<=0?'distrutto':Math.round(o.hp)+'%')).join(', ')}. Uomini persi finora: ${G.persi}.</p>`,'Prepara la prossima ondata')}
+function strumenti(){$('str').hidden=mostraFine;$('bcop').setAttribute('aria-pressed',cop);$('bquo').hidden=!cop;$('bquo').textContent=quo===280?'Bombardieri, 280 m':'Caccia, 150 m';$('leg').hidden=!cop||mostraFine;$('feed').hidden=cop;
+ $('leg').innerHTML=`<span><i style="background:#ffc04a"></i>Pesanti</span><span><i style="background:#5cc8ff"></i>Leggere</span><span><i style="background:#fff"></i>Centrali</span>`}
+$('bcop').onclick=()=>{cop=!cop;if(cop){vis.x=vis.z=0;vis.k=1}pannello()};$('bquo').onclick=()=>{quo=430-quo;pannello()};$('bgui').onclick=guida;
 const scrivi=o=>{try{localStorage.setItem('contraerea3d',JSON.stringify(o))}catch(e){}};
-function fine(){mostraFine=true;const o=leggi(),s=G.stars(),q=o.piano=o.piano||{};q.s=q.s||{};q.s[df]=s.map((x,i)=>x||q.s[df]&&q.s[df][i]?1:0);
+const base=o=>({b:0,m:0,df,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{},...o});
+function fine(){mostraFine=true;$('scheda').hidden=true;const o=leggi(),s=G.stars(),q=o.piano=o.piano||{};q.s=q.s||{};q.s[df]=s.map((x,i)=>x||q.s[df]&&q.s[df][i]?1:0);
  // un salvataggio nuovo deve avere i campi che il gioco principale si aspetta
- scrivi({b:0,m:0,df,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{},...o});pannello()}
+ scrivi(base(o));pannello()}
 /* ---------- tocco sulla mappa ---------- */
 const dita=new Map();let moss=0,piz=0;
 const loc=e=>{const r=$('c').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -129,20 +166,26 @@ function evento(e){const p=e.p;
  if(e.e==='mg'){const[x,,z]=e.to;S.puff(x,QUOTA,z,{vy:9,r:2.6,gr:5,l:.6,c:[.4,.36,.3],a:.6})}
  if(e.e==='uomo')note('Un uomo perso a '+POSTI[e.b.i].n);if(e.e==='muta'){note(POSTI[e.b.i].n+': batteria fuori uso');S.boom(e.b.x,QUOTA,e.b.z,15,1);S.fire(e.b.x,e.b.z,.8);batterie()}
  if(e.e==='perso'){say(e.o.n+' distrutto','',2000);S.fire(e.o.x,e.o.z,2);S.boom(e.o.x,15,e.o.z,24,1)}
- if(e.e==='wave'){S.vista&&say('Ondata '+(G.wave+1)+' di 3',ONDATE[G.wave].n,1800);pannello()}
- if(e.e==='pausa'){ord=null;fermo=false;cielo();say('Ondata respinta',`+${RINFORZI} punti e ${ORDINI} ordini`,2600);pannello()}}
+ if(e.e==='wave'){salveW=G.m.w[G.wave].map(g=>G.rotta(g.dir,g.ob,g.k).salve);S.vista&&say('Ondata '+(G.wave+1)+' di 3',ONDATE[G.wave].n,1800);pannello()}
+ if(e.e==='pausa'){ord=null;fermo=false;cielo();cop=true;feed=[];pannello();rapporto()}}
 /* ---------- vista e segni sulla mappa ---------- */
-const distanza=()=>760*Math.max(1,1.3/(W/H))/vis.k,INC=1.08;
-const vista=cam=>{const d=distanza();cam.position.set(CENTRO[0]+vis.x,20+d*Math.sin(INC),CENTRO[1]+vis.z+d*Math.cos(INC));cam.rotation.set(-INC,0,0);cam.updateMatrixWorld();};
+const distanza=()=>800*Math.max(1,1.3/(W/H))/vis.k,INC=1.08;
+const vista=cam=>{const d=distanza();cam.position.set(CENTRO[0]+vis.x,20+d*Math.sin(INC),CENTRO[1]-14+vis.z+d*Math.cos(INC));cam.rotation.set(-INC,0,0);cam.updateMatrixWorld();};
 const v3=new THREE.Vector3(),proj=q=>{v3.set(...q).applyMatrix4(S.cam.matrixWorldInverse).applyMatrix4(S.cam.projectionMatrix);return[(v3.x*.5+.5)*W,(-v3.y*.5+.5)*H]};
 const testo=(t,x,y,z=14,c='#fff')=>{X.font=`600 ${z}px "Barlow Condensed","Arial Narrow",sans-serif`;X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';X.strokeStyle='#000c';X.lineWidth=3.5;X.strokeText(t,x,y);X.fillStyle=c;X.fillText(t,x,y)};
 const pillola=(t,x,y,f,c='#fff',o)=>{X.font='700 15px "Barlow Condensed","Arial Narrow",sans-serif';const w=X.measureText(t).width+14;X.fillStyle=f;X.beginPath();X.roundRect(x-w/2,y-11,w,22,6);X.fill();if(o){X.strokeStyle=o;X.lineWidth=2.5;X.stroke()}X.textAlign='center';X.textBaseline='middle';X.fillStyle=c;X.fillText(t,x,y+1)};
-const anello=(x,z,r,c)=>{X.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,[u,v]=proj([x+Math.cos(a)*r,QUOTA,z+Math.sin(a)*r]);i?X.lineTo(u,v):X.moveTo(u,v)}X.fillStyle=c+'22';X.fill();X.strokeStyle=c;X.lineWidth=2;X.stroke()};
-const PORTATA={pes:Math.sqrt(TIPI.pes.raggio**2-256**2),leg:Math.sqrt(TIPI.leg.raggio**2-126**2),cen:TIPI.cen.raggio};
+const COL={pes:'#ffc04a',leg:'#5cc8ff',cen:'#ffffff'};
+const anello=(x,z,r,c,sp=2,trat)=>{X.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.2832,[u,v]=proj([x+Math.cos(a)*r,QUOTA,z+Math.sin(a)*r]);i?X.lineTo(u,v):X.moveTo(u,v)}if(!trat){X.fillStyle=c+'2b';X.fill()}X.strokeStyle='#0007';X.lineWidth=sp+2;X.setLineDash(trat?[7,6]:[]);X.stroke();X.strokeStyle=c;X.lineWidth=sp;X.stroke();X.setLineDash([])};
+// rotte previste: colore = giudizio, tratto pieno dove almeno un cannone arriva, croce = sgancio
+function rotte(){for(const r of G.ricognizione(G.wave+1))for(const d of r.dir){const q=r.k?G.rotta(r.dir[0],r.ob,r.k):null;let s,pt;if(q){s=q.salve;pt=q.pt}else{s=G.ob.reduce((a,_,i)=>a+G.rotta(d,i).salve,0)/G.ob.length;pt=G.rotta(d,-1).pt}const c=giudizio(s)[3];
+  for(let i=1;i<pt.length;i++){const a=pt[i-1],b=pt[i];if(a.s>520||!r.k&&a.s<150)continue;const v=proj([a.x,QUOTA,a.z]),w=proj([b.x,QUOTA,b.z]);if(!a.n&&i%2)continue;X.beginPath();X.moveTo(...v);X.lineTo(...w);X.lineCap='round';X.strokeStyle='#0009';X.lineWidth=r.k?6.5:5;X.stroke();X.strokeStyle=c;X.lineWidth=r.k?4:2.5;X.stroke()}
+  if(q){const p=pt.find(p=>p.s<=q.sg);if(p){const[x,y]=proj([p.x,QUOTA,p.z]);for(const[k,w]of[['#000b',6],['#fff',2.8]]){X.beginPath();X.moveTo(x-7,y-7);X.lineTo(x+7,y+7);X.moveTo(x+7,y-7);X.lineTo(x-7,y+7);X.strokeStyle=k;X.lineWidth=w;X.stroke()}}}X.lineCap='butt'}}
 function segni(now){const d=hc.width/W;X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,W,H);if(mostraFine)return;const pre=G.fase==='piano'||G.fase==='pausa';
- if(sel&&sel.b)anello(sel.b.x,sel.b.z,PORTATA[sel.b.t],sel.b.t==='cen'?'#8fd0e0':'#ffd35c');
+ if(cop){for(const b of G.bat)if(b.hp>0&&b.uom>0&&b.pr!=='rip'&&raggioA(b.t,quo)>0)anello(b.x,b.z,raggioA(b.t,quo),COL[b.t],b===(sel&&sel.b)?3.5:1.5,b.t==='cen')}
+ else if(sel&&sel.b)anello(sel.b.x,sel.b.z,raggioA(sel.b.t,sel.b.t==='leg'?150:280),COL[sel.b.t],2,sel.b.t==='cen');
+ if(pre)rotte();
  if(pre){const D_=new Map();for(const r of G.ricognizione(G.wave+1))for(const i of r.dir)D_.set(i,[...(D_.get(i)||[]),r]);for(const[i,rr]of D_){const r=rr.find(q=>q.k)||rr[0];const a=DIR[i][1]*Math.PI/180,P=k=>proj([CENTRO[0]+Math.sin(a)*k,QUOTA,CENTRO[1]-Math.cos(a)*k]),o=P(0),q=P(380);let dx=o[0]-q[0],dy=o[1]-q[1];const l=Math.hypot(dx,dy);dx/=l;dy/=l;
-   const x=clamp(q[0],46,W-46),y=clamp(q[1],26,H-26),c=r.k?'#ff8a3c':'#ffffff';X.beginPath();X.moveTo(x+dx*52,y+dy*52);X.lineTo(x+dx*22-dy*13,y+dy*22+dx*13);X.lineTo(x+dx*22+dy*13,y+dy*22-dx*13);X.closePath();X.fillStyle=c;X.fill();X.strokeStyle='#000a';X.lineWidth=2;X.stroke();
+   const x=clamp(q[0],46,W-46),y=clamp(q[1],66,H-38),c=r.k?'#ff8a3c':'#ffffff';X.beginPath();X.moveTo(x+dx*52,y+dy*52);X.lineTo(x+dx*22-dy*13,y+dy*22+dx*13);X.lineTo(x+dx*22+dy*13,y+dy*22-dx*13);X.closePath();X.fillStyle=c;X.fill();X.strokeStyle='#000a';X.lineWidth=2;X.stroke();
    pillola((r.k?r.n+' '+nomi[r.k]:'?')+(r.k&&rr.length>1?' + ?':''),x,y,'#141612cc',c)}}
  const mira=pre?new Set(G.ricognizione(G.wave+1).filter(r=>r.k).map(r=>r.ob)):new Set();
  G.ob.forEach((o,i)=>{const[x,y]=proj([o.x,0,o.z]);X.beginPath();for(let k=0;k<=40;k++){const a=k/40*6.2832,[u,v]=proj([o.x+Math.cos(a)*38,4,o.z+Math.sin(a)*38]);k?X.lineTo(u,v):X.moveTo(u,v)}X.setLineDash([6,5]);X.strokeStyle=mira.has(i)?'#ff8a3c':'#ffffffb0';X.lineWidth=mira.has(i)?3:2;X.stroke();X.setLineDash([]);
@@ -163,5 +206,5 @@ function tick(dt){const n=fermo?0:G.fase==='attacco'?vel:1;
 function frame(now){const raw=(now-last)/1000||0;last=now;tick(Math.min(.05,raw));if(raw<.5){lag+=(raw-lag)*.04;if(++fr>120&&lag>.03&&S.q>.8){fr=0;S.size(W,H,Math.max(.8,S.q*.8))}}requestAnimationFrame(frame)}
 function size(){const r=$('campo').getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;const d=Math.min(2,devicePixelRatio||1);hc.width=W*d;hc.height=H*d;S.size(W,H,S.q||Math.min(1.75,devicePixelRatio||1))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.fase==='attacco'){fermo=true;pannello()}});document.addEventListener('contextmenu',e=>e.preventDefault());
-try{S=new Scena($('c'));S.vista=vista;size();nuova();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));requestAnimationFrame(frame)}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D'}
+try{S=new Scena($('c'));S.vista=vista;size();nuova();{const o=base(leggi());if(!o.piano||!o.piano.guida){guida();o.piano={...o.piano,guida:1};scrivi(o)}}addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));requestAnimationFrame(frame)}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D'}
 </script></body></html>
