@@ -15,7 +15,7 @@ const GRAVITA=[.75,1,1.15]; // danni subiti a Recluta, Veterano, Asso
 // giudizio sulla rotta, dalle salve prima dello sgancio (soglie misurate con 1000 ondate simulate)
 const GIUDIZI=[[1,'scoperta','sganciano quasi tutti','#ff6a4d'],[4,'debole','ne sgancia circa metà','#ffb43c'],[7,'buona','ne sgancia circa uno su cinque','#b9d45a'],[1e9,'ottima','sgancia di rado','#6fdc7c']];
 const giudizio=s=>GIUDIZI.find(g=>s<g[0]);
-const PRIOR_D={auto:'Spara all’aereo più vicino.',bom:'Prima chi porta bombe: protegge gli obiettivi.',cac:'Prima i caccia: protegge le batterie.',rip:'Non spara, ma subisce un quarto dei danni.'};
+const PRIOR_D={auto:'Qualunque aereo',bom:'Salva gli obiettivi',cac:'Salva le batterie',rip:'Subisce un quarto'};
 const PRIOR={auto:'Il più vicino',bom:'Bombardieri',cac:'Caccia',rip:'Al riparo'};
 const GRUPPI={he111:'bombardieri He 111',ju88:'bombardieri Ju 88',bf109:'caccia Bf 109'};
 // 7 settembre 1940, primo giorno del Blitz. missione: quale cielo di BATTLES[0] usare. notte: mira peggiore senza centrale di tiro.
@@ -34,8 +34,10 @@ class Piano extends Game{
   const pesca=a=>a[Math.floor(rnd()*a.length)];let prec=-1;
   this.m={e:1,w:ONDATE.map(w=>{const usate=[];return w.g.map(([k,a,n,dt,t,certo])=>{let d;do d=Math.floor(rnd()*DIR.length);while(usate.includes(d)||!usate.length&&d===prec);if(!usate.length)prec=d;usate.push(d);
    let altra;do altra=Math.floor(rnd()*DIR.length);while(altra===d);const coppia=rnd()<.5?[d,altra]:[altra,d];return{k,a,n,dt,t,certo,dir:d,coppia,ob:Math.floor(rnd()*OBIETTIVI.length)}})})}}
+ // bersaglio vero: se quello previsto è già distrutto gli aerei puntano l'obiettivo più integro
+ mira(ob){return this.ob[ob].hp>0?ob:this.ob.reduce((m,o,i)=>o.hp>this.ob[m].hp?i:m,0)}
  // ciò che il giocatore sa dell'ondata i
- ricognizione(i){return this.m.w[i].map(g=>g.certo?{dir:[g.dir],k:g.k,n:g.n,ob:g.ob}:{dir:g.coppia,k:null,a:g.a})}
+ ricognizione(i){return this.m.w[i].map(g=>g.certo?{dir:[g.dir],k:g.k,n:g.n,ob:this.mira(g.ob)}:{dir:g.coppia,k:null,a:g.a})}
  // rotta rettilinea a 280 m: punti coperti e salve pesanti ricevute prima dello sgancio
  rotta(dir,ob,k='he111'){const a=DIR[dir][1]*Math.PI/180,o=this.ob[ob]||{x:CENTRO[0],z:CENTRO[1]},ex=CENTRO[0]+Math.sin(a)*820,ez=CENTRO[1]-Math.cos(a)*820,L_=Math.hypot(o.x-ex,o.z-ez),v=T[k].v*this.df.v,sg=v*Math.sqrt(560/GB)+24,R=raggioA('pes',280),pt=[];let salve=0;
   for(let s=L_-10;s>=0;s-=10){const x=o.x+(ex-o.x)*s/L_,z=o.z+(ez-o.z)*s/L_;let n=0;for(const b of this.bat)if(b.t==='pes'&&b.hp>0&&b.uom>0&&b.pr!=='rip'&&dist2(b,x,z)<R){n++;if(s>sg)salve+=10/v*cadenza(b)/TIPI.pes.ric}pt.push({x,z,s,n})}return{pt,salve,sg}}
@@ -49,9 +51,9 @@ class Piano extends Game{
  ripara(b){if(!this.puo(1)||b.hp>=100)return false;b.hp=Math.min(100,b.hp+50);this.ordini--;return true}
  trasferisci(b,i){if(!this.puo(2)||this.posto(i))return false;Object.assign(b,{i,x:POSTI[i].x,z:POSTI[i].z});this.ordini-=2;return true}
  attacca(){if(this.fase==='attacco'||this.over)return;this.fase='attacco';this.bat.forEach(b=>{b.nuova=0;b.rel=0});this.gap=.01}
- startWave(){this.wave++;this.wt=0;this.q=this.m.w[this.wave].flatMap(g=>Array.from({length:g.n},(_,i)=>({k:g,a:g.a,t:g.t+i*g.dt}))).sort((x,y)=>x.t-y.t);this.tot+=this.q.length;this.emit('wave')}
+ startWave(){this.wave++;this.wt=0;for(const g of this.m.w[this.wave])g.ob=this.mira(g.ob);this.q=this.m.w[this.wave].flatMap(g=>Array.from({length:g.n},(_,i)=>({k:g,a:g.a,t:g.t+i*g.dt}))).sort((x,y)=>x.t-y.t);this.tot+=this.q.length;this.emit('wave')}
  spawn(g,a){super.spawn(g.k,a);const p=this.pl[this.pl.length-1],R=this.rnd;p.gr=g;const az=(DIR[g.dir][1]+(R()-.5)*16)*Math.PI/180;
-  let o=this.ob[g.ob];if(o.hp<=0)o=this.ob.reduce((x,y)=>y.hp>x.hp?y:x);
+  const o=this.ob[this.mira(g.ob)];
   let tx=o.x+(R()-.5)*36,tz=o.z+(R()-.5)*36;if(a===M||a===D&&R()<.5){const v=this.bat.filter(b=>b.hp>0);if(v.length){const b=v[Math.floor(R()*v.length)];tx=b.x;tz=b.z}}
   p.pos[0]=CENTRO[0]+Math.sin(az)*820;p.pos[2]=CENTRO[1]-Math.cos(az)*820;p.tg=[tx,0,tz];p.h=Math.atan2(tx-p.pos[0],-(tz-p.pos[2]));axes(p);p.vel=p.F.map(x=>x*p.v)}
  fly(p,dt){super.fly(p,dt);if(p.dead||p.doom)return;const d=Math.hypot(p.pos[0]-CENTRO[0],p.pos[2]-CENTRO[1]);
