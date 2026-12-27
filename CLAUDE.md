@@ -11,8 +11,10 @@
 - Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
 
 ## Reggi il serbatoio
+- Si gioca in orizzontale (su iPhone comandi a destra); in verticale deve comunque restare usabile.
 - Tutto in `index.html`; il solutore sta tra `/*CORE*/` e `/*END*/`.
-- Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`.
+- Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`. Ogni stella deve avere una struttura che la dimostra.
+- I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
 ## Regole da non rompere
 - Salvataggi in localStorage: chiavi `contraerea3d` e `reggi1`. Non rinominarle e mantieni leggibili i dati vecchi.

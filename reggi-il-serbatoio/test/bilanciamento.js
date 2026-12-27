@@ -12,3 +12,29 @@ for(const h of[[1,8],[2,6]]){const[i,H]=h;T[i]={};
  for(const st of[1,2])for(const leg of['legno','acciaio'])for(const dia of['cavo','legno','acciaio'])for(const w of[null,W]){T[i][`${leg}/${dia}/st${st}/${w?'larga':'dritta'}`]=tower(H,leg,dia,'legno',w,st)}}
 for(const i in T)for(const k in T[i]){const l=LEVELS[i],b=T[i][k].filter(q=>!(q[1]===0&&q[3]===0));const s=makeSim(l,b);while(!s.over&&s.t<60)step(s);
  console.log(l.n.padEnd(6),k.padEnd(30),String(cost(b)).padStart(5),'€',(s.p*100).toFixed(0).padStart(4)+'%',s.first?`${s.first.mt} L${s.first.L.toFixed(1)} ${s.first.comp?'comp':'traz'} ${(s.first.p*100).toFixed(0)}% ${s.first.hz.toFixed(1)}Hz`:'')}
+
+/* Una struttura che dimostra ogni stella: economica (100% entro "save") e robusta (150% entro il budget). */
+const PROVE={
+ Peso:['3,2,2,0a 7,2,8,0a 3,2,4,3a 7,2,6,3a 3,2,1,0l 7,2,9,0l 4,3,5,1l 6,3,5,1l 3,2,5,1l 7,2,5,1l',
+  '3,2,3,1l 7,2,7,1l 3,1,4,3a 7,1,6,3a 3,2,4,3a 7,2,6,3a 3,1,2,0a 7,1,8,0a 3,2,2,0a 7,2,8,0a 3,2,1,0a 7,2,9,0a'],
+ Vento:['3,0,4,2l 7,0,6,2l 4,4,4,2a 6,4,6,2a 4,4,6,2l 6,4,4,2l 4,4,4,6l 6,4,6,6l 4,4,6,6l 6,4,4,6l 4,8,4,6l 6,8,6,6l 4,6,6,8l 6,6,4,8l 6,2,6,0a 4,2,4,0a 4,2,6,2l',
+  '7,0,6,2a 3,0,4,2a 6,2,6,4a 4,2,4,4a 6,2,4,4c 4,2,6,4c 6,4,6,6l 4,4,4,6l 6,4,4,6a 4,4,6,6a 6,6,6,8l 4,6,4,8l 6,6,4,8c 4,6,6,8c 5,0,4,2a 5,0,6,2a'],
+ Sisma:['6,2,7,0c 4,2,3,0c 4,2,4,4a 6,2,6,4a 4,6,4,4l 6,6,6,4l 5,0,6,2a 5,0,4,2a 4,4,6,6l 6,4,4,6l 6,2,4,2c 6,2,4,4c 4,2,6,4c 7,2,6,2l 3,2,4,2l',
+  '6,2,7,0c 4,2,3,0c 4,2,4,4a 6,2,6,4a 4,6,4,4l 6,6,6,4l 5,0,6,2a 5,0,4,2a 4,4,6,6l 6,4,4,6l 6,2,4,2c 6,2,4,4c 4,2,6,4c 7,2,6,2l 3,2,4,2l'],
+ Ponte:['2,2,1,0a 8,2,9,0a 2,2,4,2a 8,2,6,2a 3,0,2,2a 7,0,8,2a 3,0,4,2a 7,0,6,2a 3,0,5,0c 7,0,5,0c 5,0,4,2c 5,0,6,2c',
+  '3,2,1,0a 7,2,9,0a 4,2,3,2l 6,2,7,2l 1,0,3,1a 9,0,7,1a 3,2,3,1a 7,2,7,1a 7,1,6,2a 3,1,4,2a 6,2,3,1l 4,2,7,1l 6,2,6,4l 4,2,4,4l 0,0,3,2l 10,0,7,2l'],
+ Pompa:['4,0,5,2a 4,4,2,3a 6,4,5,2a 2,0,2,3l 4,0,2,3a 2,0,5,2a 5,2,4,4l 2,3,5,2c',
+  '2,0,3,2a 4,0,5,2a 5,2,4,4l 5,2,6,4a 3,2,5,2a 4,0,3,2a 2,3,4,4l 2,3,2,0a 3,2,2,3l 3,2,4,4c 1,3,2,3l 3,0,5,2a 1,3,3,0l 4,0,2,3l 3,2,1,3c 2,3,4,3l'],
+ Sbalzo:['3,0,5,1a 5,1,7,3a 5,3,5,1l 3,2,3,0a 0,0,3,2a 5,1,3,2l 0,0,2,3a 5,3,3,2c 5,1,7,2l 7,3,7,2l 5,1,8,2l 3,2,4,1l',
+  '3,0,5,1a 5,1,7,3a 5,3,5,1a 3,2,3,0a 5,3,3,2c 5,1,3,2a 0,0,3,2a 5,3,3,0a 5,1,2,0a 3,2,3,5l'],
+ Tempesta:['6,4,6,2a 4,4,4,2a 6,2,4,4c 4,2,6,4c 6,6,6,4l 4,6,4,4l 4,4,6,6l 6,4,4,6l 6,0,6,2a 4,0,4,2a 4,0,6,2l 6,0,4,2l 4,4,2,4a 6,4,8,4a',
+  '4,0,4,2a 6,0,6,2a 6,4,6,6a 4,4,4,6a 4,0,6,2a 6,0,4,2a 6,6,4,4l 4,6,6,4l 6,4,4,4l 4,4,6,2c 6,4,4,2c 4,2,4,4a 6,2,6,4a 4,2,5,0c 6,2,5,0c'],
+ Zoppo:['3,0,4,2a 6,0,6,2l 6,0,4,2a 4,2,6,2a 4,2,4,4l 6,4,6,2l 4,4,6,2l 6,4,4,4l 4,4,4,7a 6,4,6,7a 4,4,6,7l 2,0,4,2l 6,2,9,3c 6,2,9,1l',
+  '4,2,3,0a 7,3,6,0a 3,5,4,2a 3,5,4,7a 6,4,6,7a 6,7,3,5l 4,2,6,4a 4,2,7,3c 5,4,3,5a 5,4,6,4c 4,2,6,0a 7,3,5,4l 6,4,7,3l 3,5,1,4a 2,5,4,2c']};
+const leggi=t=>t.split(' ').map(q=>[...q.slice(0,-1).split(',').map(Number),{l:'legno',a:'acciaio',c:'cavo'}[q.slice(-1)]]);
+const corsa=(l,b)=>{const s=makeSim(l,b);while(!s.over&&s.t<60)step(s);return s};
+console.log('\nStelle raggiungibili');let errori=0;
+for(const l of LEVELS)PROVE[l.n].forEach((t,i)=>{const b=leggi(t),s=corsa(l,b),c=cost(b),tetto=i?l.budget:l.save,min=i?1.5:1;
+ const lunghe=b.some(q=>Math.hypot(q[2]-q[0],q[3]-q[1])>4.01),ok=s.p>=min&&c<=tetto&&!lunghe;if(!ok)errori++;
+ console.log(ok?'ok    ':'ERRORE',l.n.padEnd(9),i?'150%':'100%',(s.p*100).toFixed(0).padStart(4)+'%',String(c).padStart(5),'€ su',tetto)});
+if(errori){console.log(errori+' stelle non dimostrate');process.exitCode=1}

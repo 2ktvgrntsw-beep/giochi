@@ -1,6 +1,6 @@
 // Rete prima, copia locale se manca la connessione. La cache ha un prefisso proprio:
 // l'origine github.io è condivisa con le altre app dello stesso account.
-const PREFISSO='reggi-il-serbatoio-',CACHE=PREFISSO+'v1',FILE=["./", "index.html", "manifest.webmanifest", "icona-180.png", "icona-192.png", "icona-512.png"];
+const PREFISSO='reggi-il-serbatoio-',CACHE=PREFISSO+'v2',FILE=["./", "index.html", "manifest.webmanifest", "icona-180.png", "icona-192.png", "icona-512.png"];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILE)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PREFISSO)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
