@@ -1,0 +1,21 @@
+# Istruzioni per Claude Code
+
+- Rispondi in italiano. Testi dei giochi in italiano.
+- I due giochi sono separati: una modifica a uno non deve toccare la cartella dell'altro. Non creare codice condiviso.
+- Niente build, bundler o dipendenze esterne: HTML, CSS e JavaScript semplici, percorsi sempre relativi.
+- Il primo uso è su iPhone, a dito e in verticale. Deve funzionare anche su PC.
+
+## Contraerea
+- `core.js`: simulazione pura senza grafica (volo, danni per componente, missioni, difficoltà, officina).
+- `scena.js`: mondo 3D (Three.js r128). `index.html`: interfaccia, comandi, audio, ciclo di gioco.
+- Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
+
+## Reggi il serbatoio
+- Tutto in `index.html`; il solutore sta tra `/*CORE*/` e `/*END*/`.
+- Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`.
+
+## Regole da non rompere
+- Salvataggi in localStorage: chiavi `contraerea3d` e `reggi1`. Non rinominarle e mantieni leggibili i dati vecchi.
+- L'origine github.io è condivisa con le altre app dell'account: non usare `localStorage.clear()` e non cancellare cache senza il prefisso del gioco.
+- Se aggiungi un file a un gioco, aggiungilo all'elenco `FILE` del suo `sw.js` e aumenta la versione della cache.
+- Il repository è pubblico: nessun dato personale.
