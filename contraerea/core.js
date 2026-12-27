@@ -1,7 +1,7 @@
 // Simulazione: unità = metri (sagome ingrandite), secondi. Assi: x destra, y su, -z avanti.
 // Coordinate locali aereo: [destra, alto, avanti].
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,wrap=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
-const EYE=[0,16,0],BV=520,GB=48;
+const EYE=[0,16,0],BV=520,GB=48,SALVA=7; // SALVA: metri tra ciascuno scoppio e il punto mirato
 // z: ingrandimento, v: velocità, tough: robustezza, eng: posizioni motori, crew: chi può riprendere i comandi
 const T={
  he111:{n:'He 111',span:22.6,len:16.4,z:1.5,v:52,tough:1.5,eng:[[-3.3,-.2,2.6],[3.3,-.2,2.6]],pilot:[0,.5,5.6],tail:[0,.6,-7],crew:.5,pt:100},
@@ -43,11 +43,18 @@ const BATTLES=[
   {e:1.28,n:'Gli ultimi lanci',t:'marzo 1945',sky:'notte',prox:1,d:'L’ultima fase dell’assedio dal cielo, di notte.',w:[[['v1',V,10,2,0]],[['v1',V,12,1.8,0]],[['v1',V,16,1.55,0]]]}]}];
 // Officina: 5 migliorie, 4 livelli
 const COST=[80,160,280,420],f1=v=>v.toFixed(1).replace('.',',');
-const UP=[{n:'Caricamento cannone',v:l=>1.9*.87**l,s:v=>f1(v)+' s'},
- {n:'Carica esplosiva',v:l=>34+4*l,s:v=>'raggio '+v+' m'},
- {n:'Velocità iniziale',v:l=>1+.12*l,s:v=>'+'+Math.round((v-1)*100)+'%'},
- {n:'Calibro mitragliera',v:l=>1+.22*l,s:v=>'danno '+Math.round(v*100)+'%'},
- {n:'Raffreddamento',v:l=>.27*.84**l,s:v=>f1(1/v)+' s di raffica'}];
+const pc=v=>v?'+'+Math.round(v*100)+'%':'base';
+// v: valore al livello l. cosa: spiegazione. dati: righe "adesso → dopo". quando: a chi serve.
+const UP=[{n:'Caricamento cannone',v:l=>1.9*.87**l,cosa:'Accorcia l’attesa tra una salva del cannone e la successiva.',
+  dati:[['Attesa',v=>f1(v)+' s'],['Salve al minuto',v=>Math.round(60/v)]],quando:'Utile se sbagli spesso o se gli aerei arrivano in gruppo.'},
+ {n:'Carica esplosiva',v:l=>34+4*l,cosa:'Allarga lo scoppio dei colpi di cannone: ferisce anche gli aerei che manchi di poco.',
+  dati:[['Raggio dello scoppio',v=>v+' m'],['Danno dello scoppio',(v,l)=>pc(.08*l)]],quando:'È quella che perdona di più gli errori di mira.'},
+ {n:'Velocità iniziale',v:l=>1+.12*l,cosa:'Proiettili più veloci, sia del cannone sia della mitragliera: devi mirare meno in anticipo.',
+  dati:[['Velocità',v=>Math.round(BV*v)+' m/s'],['Anticipo su un Bf 109 a 500 m',v=>Math.round(T.bf109.v*500/BV/v)+' m']],quando:'Utile contro caccia, V-1 e bersagli lontani.'},
+ {n:'Calibro mitragliera',v:l=>1+.22*l,cosa:'Ogni proiettile di mitragliera fa più danno a pilota, motori, serbatoi, ali e coda. Non cambia il cannone.',
+  dati:[['Danno per colpo',v=>pc(v-1)]],quando:'Utile se colpisci spesso da vicino con la mitragliera.'},
+ {n:'Raffreddamento',v:l=>.27*.84**l,cosa:'Puoi tenere premuta la mitragliera più a lungo prima che si surriscaldi. Se si blocca, il fermo resta di 2,4 s.',
+  dati:[['Raffica continua',v=>f1(1/v)+' s'],['Colpi per raffica',v=>Math.round(1/v/.085)]],quando:'Serve solo se le canne ti si bloccano spesso: con raffiche brevi cambia poco.'}];
 // Difficoltà: danni subiti, robustezza e velocità degli aerei, crediti
 const DIFF=[{n:'Recluta',e:.5,tough:.65,v:.85,cr:.8},{n:'Veterano',e:1,tough:1,v:1,cr:1},{n:'Asso',e:1.45,tough:1.2,v:1.12,cr:1.6}];
 function axes(p){const ch=Math.cos(p.h),sh=Math.sin(p.h),cp=Math.cos(p.p),sp=Math.sin(p.p),cr=Math.cos(p.r),sr=Math.sin(p.r);
@@ -126,7 +133,9 @@ class Game{
   if(k===2)v=[p.F[0]*36,0,p.F[2]*36];else if(k===1)v=p.vel.slice();else v=[p.vel[0],0,p.vel[2]];
   this.bo.push({k,pos:p.pos.slice(),v,er:[(R()-.5)*e*.12,(R()-.5)*e*.12],tg:p.tg});this.emit('drop',{p,k})}
  heavy(tgt){if(this.rel>0||this.over)return false;const d=this.dir();let r=650;if(tgt){const l=this.lead(tgt);r=Math.hypot(l[0]-EYE[0],l[1]-EYE[1],l[2]-EYE[2])}
-  this.sh.push({pos:EYE.slice(),v:d.map(x=>x*this.bv),t:r/this.bv});this.rel=this.u[0];this.fired++;this.emit('heavy',{});return true}
+  // salva di due colpi: scoppiano ai due lati del punto mirato, uno poco prima e uno poco dopo
+  const[y,p]=this.aim;for(const j of[-1,1]){const w=y+j*Math.min(.03,SALVA/r/Math.cos(p));this.sh.push({pos:EYE.slice(),v:[Math.sin(w)*Math.cos(p),d[1],-Math.cos(w)*Math.cos(p)].map(x=>x*this.bv),t:(r+j*SALVA)/this.bv})}
+  this.rel=this.u[0];this.fired++;this.emit('heavy',{});return true}
  auto(dt){this.trig=1;if(this.jam>0||this.over)return;this.heat+=dt*this.u[4];if(this.heat>=1){this.heat=1;this.jam=2.4;this.emit('jam',{});return}
   this.cd-=dt;while(this.cd<=0){this.cd+=.085;this.side*=-1;const[y,p]=this.aim,R=this.rnd,s=.0045,a=y+(R()-.5)*s*2,b=p+(R()-.5)*s*2,d=[Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b)];
    this.bu.push({pos:EYE.slice(),v:d.map(x=>x*this.bv),t:2,s:this.side});this.emit('auto',{s:this.side})}}

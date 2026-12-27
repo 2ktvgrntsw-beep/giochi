@@ -3,11 +3,12 @@
 - Rispondi in italiano. Testi dei giochi in italiano.
 - I due giochi sono separati: una modifica a uno non deve toccare la cartella dell'altro. Non creare codice condiviso.
 - Niente build, bundler o dipendenze esterne: HTML, CSS e JavaScript semplici, percorsi sempre relativi.
-- Il primo uso è su iPhone, a dito e in verticale. Deve funzionare anche su PC.
+- Il primo uso è su iPhone, a dito e in orizzontale; in verticale i giochi devono restare usabili. Devono funzionare anche su PC.
 
 ## Contraerea
 - `core.js`: simulazione pura senza grafica (volo, danni per componente, missioni, difficoltà, officina).
 - `scena.js`: mondo 3D (Three.js r128). `index.html`: interfaccia, comandi, audio, ciclo di gioco.
+- Il cannone spara salve di due colpi (`SALVA` in `core.js`); l'officina spiega ogni miglioria con i valori calcolati da `UP`: se cambi un effetto, aggiorna `cosa` e `dati`.
 - Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
 
 ## Reggi il serbatoio
