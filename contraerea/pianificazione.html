@@ -86,7 +86,7 @@ function pannello(){const f=G.fase,n=Math.max(1,f==='attacco'?G.wave+1:G.wave+2)
  if(mostraFine){const s=G.stars(),v=G.over>0;$('tit').innerHTML=v?'Londra ha resistito':'Difese travolte';
   h=`<div class="big" aria-hidden="true">${stelle(s)}</div><p>${DIFF[df].n}. Abbattuti ${G.down}, in fuga ${G.fled}, su ${G.tot}. Uomini persi ${G.persi}.</p><ul id="st">${['Al massimo un obiettivo distrutto',`Integrità almeno 50% (ora ${Math.round(G.hp)}%)`,'Integrità almeno 75%',`Neutralizza il 70% degli aerei (ora ${Math.round((G.down+G.fled)/Math.max(1,G.tot)*100)}%)`,`Non perdere più di 6 uomini (ora ${G.persi})`].map((x,i)=>`<li class="${s[i]?'on':''}">${s[i]?'★':'☆'} ${x}</li>`).join('')}</ul>${rigaRapporto(Math.max(0,G.wave))}<ul>${G.ob.map(o=>`<li>${o.n}: ${o.hp<=0?'distrutto':Math.round(o.hp)+'%'}</li>`).join('')}</ul><p class="nota">Ogni partita cambia rotte e obiettivi.</p>`;
   p=btn('nuova','Nuova partita',{c:'go'})}
- else{$('tit').innerHTML=`Ondata ${n} di 3<small>7 set. 1940, ${w.ora}</small>`;
+ else{$('tit').innerHTML=`Ondata ${n}/3<small>7 set. 1940, ${w.ora}</small>`;
   if(f==='piano'||f==='pausa'){
    if(f==='piano'&&!G.bat.length)h+=`<div class="g3">${DIFF.map((d,i)=>btn('df:'+i,d.n,{on:i===df})).join('')}</div>`;
    h+=`<ul>${ricog(G.wave+1)}</ul>${w.notte?'<p class="nota">Di notte si mira peggio: la centrale di tiro vale di più.</p>':''}<b data-i="punti">Punti ${G.punti}</b>${f==='pausa'?`, <b data-i="ordini">ordini ${G.ordini}</b>`:''}<div class="g3">${Object.entries(TIPI).map(([k,t])=>btn('t:'+k,`${t.b}<small>${t.costo} punti</small>`,{on:tipo===k,no:G.punti<t.costo})).join('')}</div>`;
