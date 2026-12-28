@@ -7,10 +7,12 @@ Presi dal pacchetto npm ara3d-data.
 
 CIELI, LUCI E MATERIALI (c*, l*, parte dei t_*)
 Panorami HDRI Haven, materiali Texture Haven e CC0 Textures, CC0 1.0. Presi dal pacchetto npm aframe-enviropacks.
+Roccia, lichene, arenaria, collina e paglia (t_roccia*, t_lichene*, t_arenaria*, t_collina*, t_paglia*): Texture Haven, stesso pacchetto, ritoccate nei colori.
+Iuta (t_iuta*): CC0 Textures, stesso pacchetto. Intonaco sbrecciato (t_sbrecciato*): intonaco Texture Haven dallo stesso pacchetto sopra i mattoni qui sotto.
 Mattoni dal pacchetto npm fitout-assets, CC0 1.0.
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-ALBERI ED ERBA (f_*, t_corteccia*, t_erba*, parte di t_detriti*)
+ALBERI ED ERBA (f_*, t_corteccia*, t_erba*, parte di t_detriti*, t_selciato*)
 Dal pacchetto npm @dgreenheck/ez-tree, licenza MIT:
 
 MIT License

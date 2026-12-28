@@ -55,7 +55,7 @@ select{font:inherit;color:inherit;background:var(--alto);border:0;border-radius:
 <div class="velo" id="v_alzo" hidden><div><h2>L’alzo</h2><p>In volo il colpo cade. L’alzo punta l’arma un po’ più in alto, così il colpo arriva dove indica il mirino, alla distanza che hai impostato.</p><p>Troppo basso: il colpo arriva sotto. Troppo alto: passa sopra.</p><p>Quando la distanza non è indicata devi ricavarla. Usa l’indizio della missione, oppure misura un uomo intero: è alto 1,8 m senza cappello. A sinistra leggi quante tacche occupa alla distanza impostata: cambia l’alzo finché coincidono.</p><div class="righe"><button class="via" id="al_ok">Ho capito</button></div></div></div>
 <div class="velo" id="v_fine" hidden><div><h2 id="e_t"></h2><div id="e_st" class="st"></div><p id="e_c"></p><ul class="esiti" id="e_l"></ul><div class="righe" id="e_b"></div></div></div></section>
 <div id="attesa" class="velo" hidden><p>Preparo la scena…</p></div>
-<script src="three.min.js"></script><script src="core.js"></script><script src="resa.js"></script><script src="persone.js"></script><script src="scena.js"></script>
+<script src="three.min.js"></script><script src="core.js"></script><script src="resa.js"></script><script src="persone.js"></script><script src="forme.js"></script><script src="scena.js"></script>
 <script>
 const $=i=>document.getElementById(i),fmt=(n,d=1)=>n.toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d}),num=n=>Math.round(n).toLocaleString('it-IT'),CH='uncolpo1';
 // salvataggio: cr crediti, st stelle per missione (posizione in LIVELLI), up migliorie delle armi possedute, sel arma, aiuti, audio, visto spiegazione dell'alzo già letta, film replay del colpo decisivo

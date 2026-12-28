@@ -29,6 +29,9 @@
 ## Un colpo
 - Cecchino chirurgico: da uno a tre bersagli precisi per missione, quasi tutti fermi, pochi colpi. Niente sparatutto né folla che corre.
 - `core.js`: simulazione pura (balistica, armi, missioni). `scena.js`: mondo 3D (Three.js r128), legge soltanto. `index.html`: interfaccia, comandi, audio, salvataggi.
+- `forme.js`: geometrie calcolate (facciate con vani veri, muri rotti, conci, massi, alberi, rilievo, grecata), pure e senza materiali; le facce devono guardare fuori.
+- `scena.js`, materiali: `TV(texture,tinta,{zo,sp,mu,co,ma,mondo,fibra,liscia})` aggiunge sporco, colature, muschio e rompe la ripetizione. `lot()`/`pz()` raccolgono i pezzi ripetuti in istanze divise per fasce, `salda()` fonde quelli fermi. Le texture di ogni epoca vanno in `SERVE`, i suoli in `SUOLI`.
+- I pezzi elencati in `FINI` stanno sullo strato 1 e non entrano nel riflesso; i raggi di `visibile` devono guardare anche lo strato 1.
 - Gli ostacoli che fermano i colpi sono solo `MONDI` e `b` della missione; i sostegni disegnati in `scena.js` non devono coprire il bersaglio.
 - `persone.js`: figure umane (geometria, ossa e abiti da `modelli/persone.bin`, posa calcolata sul processore; `piega()` anima la caduta). `resa.js`: resa finale (occlusione, sfocatura, bagliore, tono, colore per epoca); se il telefono non regge ripiega sulla resa diretta.
 - `modelli/`: immagini e modelli con licenza libera; ogni aggiunta va in `modelli/LICENZE.txt`. `Scena.prepara(missione)` carica solo quelli dell'epoca e va attesa prima di `Scena.carica`. `sw.js` li serve dalla cache: se ne cambi uno, aumenta la versione.
