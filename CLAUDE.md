@@ -25,6 +25,7 @@
 - Cecchino chirurgico: da uno a tre bersagli precisi per missione, quasi tutti fermi, pochi colpi. Niente sparatutto né folla che corre.
 - `core.js`: simulazione pura (balistica, armi, missioni). `scena.js`: mondo 3D (Three.js r128), legge soltanto. `index.html`: interfaccia, comandi, audio, salvataggi.
 - Gli ostacoli che fermano i colpi sono solo `MONDI` e `b` della missione; i sostegni disegnati in `scena.js` non devono coprire il bersaglio.
+- In `scena.js` materiali, figure ed edifici sono generati dal codice, senza immagini. Dopo ogni modifica alla scena controlla con `Scena.visibile(i,t)` che ogni bersaglio si veda dalla postazione: solo "Tre secondi" e "L'ultimo colpo" sono coperti a tratti, di proposito.
 - Dopo ogni modifica ad armi, missioni o balistica: `node un-colpo/test/missioni.js` (ogni bersaglio colpibile con l'arma consigliata senza migliorie, economia sufficiente con una stella per missione).
 - Missioni nuove in coda a `LIVELLI`: i salvataggi le riconoscono per posizione.
 
