@@ -58,6 +58,8 @@ footer>div{max-width:560px;margin:auto}
 #res ul{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
 #res li{display:flex;gap:8px;opacity:.6}
 #res li.on{opacity:1}
+#rr ol{margin:2px 0 0;padding:0;list-style:none;font-size:14px;font-weight:500}#rr b{font-size:15px}#rr ol li{opacity:1;gap:6px;padding:2px 0;line-height:1.2}#rr i{flex:none;width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--ink);font:700 12px/15px sans-serif;text-align:center}#rr li:first-child i{background:var(--key)}#rr:not(:empty){margin-top:6px}
+#vel button{flex:1}#vel button[aria-pressed=true]{background:var(--ink);color:#fff}#esito{line-height:1.05;font-size:14px}#build .row button{padding:0 6px}
 #leg span{white-space:nowrap}
 #leg i{display:inline-block;width:18px;height:6px;border-radius:3px;margin:0 4px 2px 0}
 @media (orientation:portrait){#res .row{flex-wrap:wrap}#res .row button{flex:1}#res .row .go{flex:1 0 100%}#rt2{max-height:32vh;overflow-y:auto}}
@@ -82,9 +84,9 @@ footer>div{max-width:560px;margin:auto}
 [hidden]{display:none!important}
 </style>
 <footer>
-<div id="build"><p id="sel" aria-live="polite"></p><div id="mats"></div><div class="row"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="go" class="go">Collauda</button></div></div>
-<div id="run" hidden><div class="row" style="margin-top:0"><button id="stop" class="go"></button></div></div>
-<div id="res" hidden><div id="rt2"><h2 id="rt"></h2><p id="rp"></p><ul id="rs"></ul><p id="leg"><span><i style="background:#1f6fc4"></i>trazione</span> <span><i style="background:#d43d2a"></i>compressione</span>. Tocca un’asta per il suo sforzo massimo.</p></div><div class="row"><button id="edit" class="go">Modifica struttura</button><button id="slow">Rivedi il crollo</button><button id="next">Prossimo livello</button></div></div>
+<div id="build"><p id="sel" aria-live="polite"></p><div id="mats"></div><div class="row"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="esito" aria-label="Rivedi l’esito dell’ultimo collaudo">Ultimo esito</button><button id="go" class="go">Collauda</button></div></div>
+<div id="run" hidden><div class="row" style="margin-top:0"><button id="stop" class="go"></button></div><div class="row" id="vel" role="group" aria-label="Velocità del collaudo"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div></div>
+<div id="res" hidden><div id="rt2"><h2 id="rt"></h2><div id="rr"></div><p id="rp"></p><ul id="rs"></ul><p id="leg"><span><i style="background:#1f6fc4"></i>trazione</span> <span><i style="background:#d43d2a"></i>compressione</span>. Tocca un’asta per il suo sforzo massimo.</p></div><div class="row"><button id="edit" class="go">Modifica struttura</button><button id="slow">Rivedi il crollo</button><button id="next">Prossimo livello</button></div></div>
 </footer>
 <script>
 /*CORE*/
@@ -164,16 +166,17 @@ const load=o=>{if(!o||!Array.isArray(o.d))return;const f=(a,b)=>b.map((v,i)=>Arr
   st={...st,...o,d:f(o.d,st.d),best:f(o.best,st.best),stars:f(o.stars,st.stars)};if(!LEVELS[st.lv])st.lv=0;if(!['legno','acciaio','cavo'].includes(st.mat))st.mat='legno'};
 try{load(JSON.parse(localStorage.getItem('reggi1')))}catch(e){}
 const save=()=>{try{localStorage.setItem('reggi1',JSON.stringify(st))}catch(e){}};
-let mode='build',sim=null,hist=LEVELS.map(()=>[]),bad=-1,sel=-1,last=null,shot=null,marks=[],overT=0,drag=null,W=0,H=0,S=30,ox=0,gy=0,bg=null,debris=[],endT=0,toastT=0;
-const LV=()=>LEVELS[st.lv],bars=()=>st.d[st.lv];
+let vista=null,rotte=[],mode='build',sim=null,hist=LEVELS.map(()=>[]),bad=-1,sel=-1,last=null,shot=null,marks=[],overT=0,drag=null,W=0,H=0,S=30,ox=0,gy=0,bg=null,debris=[],endT=0,toastT=0;
+const LV=()=>LEVELS[st.lv],bars=()=>vista||st.d[st.lv],ult=()=>st.ult&&st.ult[st.lv];
 const euro=v=>v.toLocaleString('it-IT')+' €',px=x=>ox+x*S,py=y=>gy-y*S;
 const say=(t,ms=2600)=>{$('toast').textContent=t;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>{$('toast').textContent='';hint()},ms)};
 const hint=()=>{if(mode==='build'&&!bars().length)say(st.lv?LV().tip:'Trascina il dito da un punto giallo a un altro punto',0)};
-const fresh=()=>{bad=sel=-1;last=null}; // la struttura è cambiata: selezione e sforzi non valgono più
+const fresh=()=>{bad=sel=-1;last=null;rotte=[]}; // la struttura è cambiata: selezione e sforzi non valgono più
 const num=(v,d=1)=>v.toFixed(d).replace('.',',');
 const sforzo=q=>q.u<.005?'scarica':Math.min(100,Math.round(q.u*100))+'% in '+(q.c?'compressione':'trazione');
-const desc=i=>{const b=bars()[i];return`${MAT[b[4]].n} ${num(len(b))} m, ${euro(Math.round(len(b)*MAT[b[4]].cost))}${last&&last[i]?': '+sforzo(last[i]):''}`};
 const pct=p=>Math.floor(p*100+1e-6);
+const come=r=>r.c?(r.b?'piegata per instabilità':'schiacciata'):'strappata in trazione';
+const desc=i=>{const k=rotte.findIndex(r=>r.i===i),fine=k>=0?`. Rotta per ${k+1}ª al ${pct(rotte[k].p)}%, ${come(rotte[k])}`:'';const b=bars()[i];return`${MAT[b[4]].n} ${num(len(b))} m, ${euro(Math.round(len(b)*MAT[b[4]].cost))}${last&&last[i]?': '+sforzo(last[i]):''}${fine}`};
 const val=(lv,p)=>[lv.q&&Math.round(lv.V*Math.sqrt(p))+' km/h',lv.P&&Math.round(lv.P*p)+' kN',lv.A&&num(lv.A*p,2)+' g'].filter(Boolean).join(' + ');
 
 function ui(){
@@ -184,7 +187,8 @@ function ui(){
   $('sel').textContent=sel>=0?desc(sel):'Tocca un’asta per cambiarla o eliminarla';
   $('stop').textContent=mode==='replay'?'Chiudi il replay':'Ferma il collaudo';
   $('build').hidden=mode!=='build';$('run').hidden=mode!=='run'&&mode!=='replay';$('res').hidden=mode!=='res';
-  $('undo').disabled=!hist[st.lv].length;$('clear').disabled=!bars().length;
+  $('undo').disabled=!hist[st.lv].length;$('clear').disabled=!bars().length;$('esito').disabled=!ult();$('vel').hidden=mode!=='run';
+  document.querySelectorAll('#vel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(st.vel||1)));$('edit').textContent=vista&&!uguali()?'Torna alla struttura':'Modifica struttura';
   if(mode==='build'){$('il').textContent='Budget rimasto';$('iv').textContent=euro(LV().budget-cost(bars()));$('rl').textContent='Obiettivo';$('rv').textContent=LV().obj}
 }
 const setMode=m=>{mode=m;ui();size()};
@@ -236,13 +240,16 @@ $('undo').onclick=undo;addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&
   if(e.key==='Delete'||e.key==='Backspace')del();if(e.key==='Escape')menu(false)});
 $('clear').onclick=()=>{push();st.d[st.lv]=[];fresh();save();ui();hint()};
 const menu=o=>{$('lista').hidden=!o;$('lv').setAttribute('aria-expanded',o)};
-const goLevel=i=>{menu(false);st.lv=i;sim=null;fresh();tap=null;debris=[];$('toast').textContent='';bg=null;setMode('build');save();hint()};
+const goLevel=i=>{menu(false);vista=null;st.lv=i;sim=null;fresh();tap=null;debris=[];$('toast').textContent='';bg=null;setMode('build');save();hint()};
 $('lv').onclick=()=>{if(mode==='run'||mode==='replay')return say('Prima ferma il collaudo');menu($('lista').hidden)};
 $('lista').onclick=e=>{const b=e.target.closest('button');if(b)goLevel(+b.dataset.i);else menu(false)};
 /* ---------- collaudo ---------- */
-$('go').onclick=()=>{if(!bars().length)return say('Prima collega il serbatoio alle fondazioni');menu(false);sim=makeSim(LV(),bars());debris=[];marks=[];endT=acc=0;fresh();tap=null;$('toast').textContent='';setMode('run')};
-$('stop').onclick=()=>{if(mode==='replay')setMode('res');else if(sim)finish(true)};
-$('edit').onclick=()=>{sim=null;debris=[];sel=-1;$('toast').textContent='';setMode('build')};
+$('go').onclick=()=>{if(!bars().length)return say('Prima collega il serbatoio alle fondazioni');menu(false);sim=makeSim(LV(),bars());debris=[];marks=[];endT=acc=overT=0;fresh();tap=null;$('toast').textContent='';setMode('run')};
+$('stop').onclick=()=>{if(mode==='replay'){sim=null;setMode('res')}else if(sim)finish(true)};
+const uguali=()=>JSON.stringify(vista)===JSON.stringify(st.d[st.lv]);
+$('vel').onclick=e=>{const b=e.target.closest('button');if(b){st.vel=+b.dataset.v;save();ui()}};
+$('esito').onclick=()=>{menu(false);tap=null;debris=[];$('toast').textContent='';mostra()};
+$('edit').onclick=()=>{if(vista&&!uguali())fresh();vista=null;sim=null;debris=[];sel=-1;$('toast').textContent='';setMode('build')};
 $('next').onclick=()=>goLevel((st.lv+1)%LEVELS.length);
 // Il solutore è deterministico: per il replay si ripete il collaudo fino a poco prima della rottura e si rallenta.
 $('slow').onclick=()=>{if(!shot)return;sim=makeSim(LV(),bars());while(sim.t<shot.from)step(sim);sim.ev.length=0;debris=[];marks=[];acc=endT=0;sel=-1;$('toast').textContent='';setMode('replay')};
@@ -253,12 +260,9 @@ const spaiate=()=>centrato()?bars().map((b,i)=>gemella(b)<0?i:-1).filter(i=>i>=0
 function finish(stopped){
   const l=LV(),p=sim.p,c=cost(bars()),got=[p>=1,p>=1.5,p>=1&&c<=l.save],f=sim.first;
   got.forEach((g,i)=>{if(g)st.stars[st.lv][i]=1});st.best[st.lv]=Math.max(st.best[st.lv],p);
-  bad=f?f.src:-1;sel=-1;save();
-  last=[];sim.b.forEach(e=>{if(e.src>=0)last[e.src]={u:e.mx,c:e.mc}});
+  bad=f?f.src:-1;last=[];sim.b.forEach(e=>{if(e.src>=0)last[e.src]={u:e.mx,c:e.mc}});
   shot=f?{from:f.t-.5,slow:f.t+.25,to:Math.min(f.t+4,Math.max(f.t+1,overT+.5))}:sim.over&&!sim.cap?{from:overT-1,slow:0,to:overT+.6}:null;
-  $('slow').hidden=!shot;
-  $('rt').textContent=p>=1?'Collaudo superato: '+pct(p)+'%':'Crollo al '+pct(p)+'%';
-  if(stopped&&p<1)$('rt').textContent='Fermato al '+pct(p)+'%';
+  const titolo=p>=1?'Collaudo superato: '+pct(p)+'%':(stopped?'Fermato al ':'Crollo al ')+pct(p)+'%';
   let t='Ha retto fino a '+val(l,p)+'. ';
   if(sim.cap)t+='Oltre il 300% il collaudo si ferma: struttura sovradimensionata, prova a spendere meno.';
   else if(f){t+=`Prima a cedere: ${MAT[f.mt].n.toLowerCase()} da ${f.L.toFixed(1).replace('.',',')} m, ${f.comp?(f.buck?'per instabilità: accorcia l’asta'+(f.mt==='acciaio'?'':' o usa acciaio'):'per compressione'):'per trazione'}.`;
@@ -268,7 +272,13 @@ function finish(stopped){
   if(p>.3&&idle.length)t+=idle.length===1?` Un’asta non ha superato il 10% di sforzo: vale ${euro(cost(idle))}, prova a farne a meno.`:` ${idle.length} aste non hanno superato il 10% di sforzo: valgono ${euro(cost(idle))}, prova ad alleggerire lì.`;
   const sp=spaiate();if(sp.length)t+=sp.length===1?' Il carico è centrato ma un’asta, bordata di viola, non ha una gemella dall’altra parte: per questo gli sforzi non sono simmetrici.':` Il carico è centrato ma ${sp.length} aste, bordate di viola, non hanno una gemella dall’altra parte: per questo gli sforzi non sono simmetrici.`;
   else if(centrato()&&bars().some((b,i)=>Math.abs(last[i].u-last[gemella(b)].u)>.05))t+=' Struttura e carico sono simmetrici, ma l’equilibrio era instabile e ha sbandato di lato: per questo gli sforzi non sono simmetrici. Di solito è un cavo che va in compressione e si allenta, o un riquadro senza diagonali.';
-  $('rp').textContent=t;$('rt2').scrollTop=0;
+  st.ult={...st.ult,[st.lv]:{d:bars().map(b=>[...b]),p,c,got,last,bad,shot,rotte,titolo,t}};save();mostra();
+}
+// Mostra l'esito dell'ultimo collaudo del livello, anche dopo aver modificato la struttura.
+function mostra(){const e=ult(),l=LV();if(!e)return;const{p,c,got}=e;vista=e.d;sim=null;sel=-1;({last,bad,shot,rotte}=e);
+  $('slow').hidden=!shot;$('rt').textContent=e.titolo;$('rp').textContent=(uguali()?'':'Questa è la struttura del collaudo: quella attuale è diversa. ')+e.t;$('rt2').scrollTop=0;
+  $('il').textContent='Collaudo';$('iv').textContent=pct(p)+'%';$('rl').textContent=l0(l);$('rv').textContent=val(l,p);
+  $('rr').innerHTML=rotte.length?`<b>Ordine di rottura</b><ol>${rotte.slice(0,8).map((r,i)=>`<li><i>${i+1}</i><span>${MAT[r.mt].n} ${num(r.L)} m, ${r.c?r.b?'piegata':'schiacciata':'strappata'} al ${pct(r.p)}%</span></li>`).join('')}</ol>${rotte.length>8?`e altre ${rotte.length-8}`:''}`:'';
   $('rs').innerHTML=['Regge il 100% dell’obiettivo','Regge il 150%',`Regge il 100% con al massimo ${euro(l.save)} (spesi ${euro(c)})`].map((x,i)=>`<li class="${got[i]?'on':''}"><span aria-hidden="true">${got[i]?'★':'☆'}</span>${x}</li>`).join('');
   setMode('res');
 }
@@ -320,8 +330,9 @@ function tank(ax,ay,bx,by,fill,worry,ecc){ // serbatoio con espressione
 const text=(t,x,y,z)=>{X.font=`700 ${z}px "Saira Semi Condensed",sans-serif`;X.textAlign='center';X.textBaseline='middle';X.fillStyle='#23303f';X.fillText(t,x,y+1);X.textAlign='left'};
 function labels(){ // percentuali sulle aste più sollecitate, senza sovrapporle
   const put=[];if(!last)return;
-  bars().map((b,i)=>[i===bad?9:last[i].u,b,i]).filter(q=>q[0]>=.3).sort((a,b)=>b[0]-a[0]).forEach(([,b,i])=>{
-    const x=px(b[0]+(b[2]-b[0])*.4),y=py(b[1]+(b[3]-b[1])*.4);if(put.length>9||put.some(p=>Math.abs(p[0]-x)<40&&Math.abs(p[1]-y)<21))return;put.push([x,y]);
+  rotte.slice(0,8).forEach(r=>{const b=bars()[r.i];put.push([px((b[0]+b[2])/2),py((b[1]+b[3])/2)])});
+  bars().map((b,i)=>[last[i].u,b,i]).filter(q=>q[0]>=.3&&!rotte.some(r=>r.i===q[2])).sort((a,b)=>b[0]-a[0]).forEach(([,b,i])=>{
+    const x=px(b[0]+(b[2]-b[0])*.4),y=py(b[1]+(b[3]-b[1])*.4);if(put.length>17||put.some(p=>Math.abs(p[0]-x)<40&&Math.abs(p[1]-y)<21))return;put.push([x,y]);
     X.fillStyle=i===bad?'#ffc933':'#fff6e6';X.beginPath();X.roundRect(x-19,y-10,38,20,6);X.fill();text(Math.min(100,Math.round(last[i].u*100))+'%',x,y,14)})}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw(now){
@@ -342,7 +353,9 @@ function draw(now){
     if(mode==='build'&&sel>=0){const b=bars()[sel];bar(px(b[0]),py(b[1]),px(b[2]),py(b[3]),b[4],0,'#ffc933')}
     const[a,b]=l.goal;bar(px(a[0]),py(a[1]),px(b[0]),py(b[1]),'base');tank(px(a[0]),py(a[1]),px(b[0]),py(b[1]),l.P?.08:.7,.1,l.ecc);
     if(mode==='res')labels();
+    const numeri=mode==='res'?rotte.slice(0,8):[];
     for(const p of nodes()){const k=anchor(...p)||p[1]===a[1]&&(p[0]===a[0]||p[0]===b[0]);dot(px(p[0]),py(p[1]),S*(k?.2:.15),k?'#ffc933':'#fff6e6','#23303f')}
+    numeri.forEach((r,i)=>{const b=bars()[r.i],x=px((b[0]+b[2])/2),y=py((b[1]+b[3])/2);dot(x,y,i?10:13,i?'#fff6e6':'#ffc933','#23303f');text(i+1,x,y,i?13:16)});
     if(!bars().length&&!drag&&mode==='build'){const t=calm?1:Math.min(1,(now%2200)/1300),g0=l.goal[0],fx=l.found.reduce((m,x)=>Math.abs(x-g0[0])<Math.abs(m-g0[0])?x:m),f=[fx,0],gl=Math.hypot(g0[0]-fx,g0[1]),gk=Math.min(1,3.3/gl),q=[Math.round(fx+(g0[0]-fx)*gk),Math.round(g0[1]*gk)],x=px(f[0]+(q[0]-f[0])*t),y=py(f[1]+(q[1]-f[1])*t);X.setLineDash([7,7]);X.strokeStyle='#fff';X.lineWidth=4;X.beginPath();X.moveTo(px(f[0]),py(f[1]));X.lineTo(x,y);X.stroke();X.setLineDash([]);dot(x,y,S*.3,'#ffffffb0','#23303f')}
     if(drag&&drag.n&&Math.hypot(drag.x-drag.sx,drag.y-drag.sy)*S>=14){const t=drag.to||[drag.x,drag.y],q=[...drag.n,...t],L=len(q),m=MAT[st.mat],no=L>LMAX+.01||cost(bars())+L*m.cost>l.budget;
       X.globalAlpha=drag.to?1:.5;bar(px(q[0]),py(q[1]),px(q[2]),py(q[3]),st.mat,no?'#d43d2a':0);X.globalAlpha=1;
@@ -355,13 +368,13 @@ let prev=0,acc=0;
 function tick(now){
   const el=Math.min(.04,(now-prev)/1000||0);prev=now;
   const rep=mode==='replay';
-  if((mode==='run'||rep)&&sim){const dt=el*(rep?(sim.t<shot.slow?.12:.3):1);acc+=dt;while(acc>DT){step(sim);acc-=DT}
-    for(const r of sim.ev.splice(0)){const a=sim.n[r.e.i],b=sim.n[r.e.j],an=-Math.atan2(b.y-a.y,b.x-a.x);marks.push([(a.x+b.x)/2,(a.y+b.y)/2]);for(const k of[.25,.75])debris.push({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,vx:(k-.5)*4,vy:2,a:an,w:(k-.5)*9,l:r.L*.45,mt:r.mt})}
+  if((mode==='run'||rep)&&sim){const dt=el*(rep?(sim.t<shot.slow?.12:.3):st.vel||1);acc+=dt;while(acc>DT){step(sim);acc-=DT;if(sim.over&&!overT)overT=sim.t}
+    for(const r of sim.ev.splice(0)){if(!rep&&r.src>=0)rotte.push({i:r.src,mt:r.mt,L:r.L,c:r.comp,b:r.buck,p:r.p});const a=sim.n[r.e.i],b=sim.n[r.e.j],an=-Math.atan2(b.y-a.y,b.x-a.x);marks.push([(a.x+b.x)/2,(a.y+b.y)/2]);for(const k of[.25,.75])debris.push({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,vx:(k-.5)*4,vy:2,a:an,w:(k-.5)*9,l:r.L*.45,mt:r.mt})}
     for(const q of debris){q.vy-=9.81*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.w*dt}
     debris=debris.filter(q=>q.y>-6);
     $('il').textContent=rep?'Al rallentatore':sim.p>=1?'Oltre l’obiettivo':'Collaudo';$('iv').textContent=pct(sim.p)+'%';$('rl').textContent=l0(LV());$('rv').textContent=val(LV(),sim.p);
     if(rep){if(sim.t>shot.to){endT+=el;acc=0;if(endT>1)setMode('res')}}
-    else if(sim.over){if(!endT)overT=sim.t;endT+=el;if(endT>(sim.cap?.2:1.6))finish()}}
+    else if(sim.over){endT+=dt;if(endT>(sim.cap?.2:1.6))finish()}}
   draw(now);requestAnimationFrame(tick);
 }
 const l0=l=>l.A?'Accelerazione al suolo':l.q?l.P?'Vento e carico':'Raffica di vento':'Carico';
