@@ -10,7 +10,7 @@
 :root{color-scheme:light;--paper:#efe6d2;--ink:#23241f;--red:#b23a22;--olive:#5d6138;--sand:#ddd0b2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#20231f;color:var(--ink);font:500 16px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) calc(clamp(236px,30vw,340px) + env(safe-area-inset-right,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#20231f;color:var(--ink);font:500 16px/1.25 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) calc(clamp(236px,30vw,340px) + env(safe-area-inset-right,0px));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:6px;min-height:42px;cursor:pointer;touch-action:manipulation;background:var(--sand);line-height:1.1;padding:3px 8px}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:disabled{opacity:.42}
@@ -239,7 +239,9 @@ function tick(dt){const n=fermo?0:G.fase==='attacco'?vel:1;
  S.shake=0;S.render(G,fermo?0:dt*Math.max(1,n),[0,0],true,1);segni(performance.now());
  panT+=dt;if(G.fase==='attacco'&&panT>.4&&!mostraFine){panT=0;pannello()}
  const l=feed.length;for(const f of feed)f[1]-=dt;feed=feed.filter(f=>f[1]>0);const t=feed.map(f=>f[0]).join('\n');if($('feed').dataset.t!==t){$('feed').dataset.t=t;$('feed').replaceChildren(...feed.map(f=>{const e=document.createElement('div');e.textContent=f[0];return e}))}}
-function frame(now){const raw=(now-last)/1000||0;last=now;tick(Math.min(.05,raw));if(raw<.5){lag+=(raw-lag)*.04;if(++fr>120&&lag>.03&&S.q>.8){fr=0;S.size(W,H,Math.max(.8,S.q*.8))}}requestAnimationFrame(frame)}
+function frame(now){const raw=(now-last)/1000||0;last=now;if(cambiata())size();tick(Math.min(.05,raw));if(raw<.5){lag+=(raw-lag)*.04;if(++fr>120&&lag>.03&&S.q>.8){fr=0;S.size(W,H,Math.max(.8,S.q*.8))}}requestAnimationFrame(frame)}
+// come in index.html: dopo una rotazione l'evento può arrivare prima delle misure nuove
+const cambiata=()=>{const r=$('campo').getBoundingClientRect();return r.width>0&&r.height>0&&(Math.abs(r.width-W)>.5||Math.abs(r.height-H)>.5)};
 function size(){const r=$('campo').getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;const d=Math.min(2,devicePixelRatio||1);hc.width=W*d;hc.height=H*d;S.size(W,H,S.q||Math.min(1.75,devicePixelRatio||1))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.fase==='attacco'){fermo=true;pannello()}});document.addEventListener('contextmenu',e=>e.preventDefault());
 try{S=new Scena($('c'));S.vista=vista;size();{const p=(leggi().piano||{}).part;try{p?riprendi(p):nuova()}catch(e){togliPart();nuova()}}{const o=base(leggi());if(!o.piano||!o.piano.guida){guida();o.piano={...o.piano,guida:1};scrivi(o)}}addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));requestAnimationFrame(frame)}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D'}

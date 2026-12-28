@@ -11,7 +11,7 @@
 :root{color-scheme:light;--paper:#efe6d2;--ink:#23241f;--red:#b23a22;--olive:#5d6138;--sand:#ddd0b2}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:#20231f;color:var(--ink);font:500 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{margin:0;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:#20231f;color:var(--ink);font:500 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;overflow:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 button{font:inherit;font-weight:600;color:inherit;border:0;border-radius:6px;min-height:44px;cursor:pointer;touch-action:manipulation;background:var(--sand)}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:disabled{opacity:.45}
@@ -203,7 +203,7 @@ function hud(dt){const d=hc.width/W;X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,
   $('mg').firstChild.style.height=G.heat*100+'%';$('mg').classList.toggle('jam',G.jam>0);$('mg').classList.toggle('on',fireMg);$('mg').lastChild.data=G.jam>0?'Raffredda':'Mitragliera';$('hv').firstChild.style.height=(1-G.rel/G.u[0])*100+'%';$('hv').lastChild.data=G.rel>0?'Carica':'Cannone';
   for(const f of feed)f[1]-=dt;feed=feed.filter(f=>f[1]>0);const t=feed.map(f=>f[0]).join('\n');if($('feed').dataset.t!==t){$('feed').dataset.t=t;$('feed').replaceChildren(...feed.map(f=>{const e=document.createElement('div');e.textContent=f[0];return e}))}}
 /* ---------- ciclo ---------- */
-function frame(now){const raw=(now-last)/1000||0,dt=Math.min(.05,raw);last=now;tick(dt);
+function frame(now){const raw=(now-last)/1000||0,dt=Math.min(.05,raw);last=now;if(cambiata())size();tick(dt);
   if(raw<.5){lag+=(raw-lag)*.04;if(++fr>120&&lag>.03&&S.q>.8){fr=0;S.size(W,H,Math.max(.8,S.q*.8))}}requestAnimationFrame(frame)}
 function tick(dt){
   if(mode==='play'||mode==='end'){G.aim=aim.slice();if(mode==='play'){if(st.df===0&&fireMg){const p=near(.06);if(p){const l=angOf(G.lead(p)),k=1-Math.exp(-dt*3);aim[0]+=wrap(l[0]-aim[0])*k;aim[1]+=(l[1]-aim[1])*k}}if(fireMg)G.auto(dt)}
@@ -212,7 +212,9 @@ function tick(dt){
   else if(mode!=='pause'&&!calm)aim[0]=Math.sin(S.t.value*.05)*.28;
   if(mode!=='play'&&dr)dr.g.gain.value=0;
   S.render(G&&mode!=='pause'?G:null,mode==='pause'?0:dt,mode==='play'||mode==='end'||mode==='pause'?aim:[aim[0],.13],calm,mode==='play'||mode==='pause'?zm?.4:fireMg?.76:1:1);hud(dt)}
-function size(){W=innerWidth;H=innerHeight;if(!W||!H)return;const cs=getComputedStyle($('ins'));iL=parseFloat(cs.paddingLeft)||0;iR=parseFloat(cs.paddingRight)||0;const d=Math.min(2,devicePixelRatio||1);hc.width=W*d;hc.height=H*d;S.size(W,H,S.q||Math.min(1.75,devicePixelRatio||1))}
+// misura lo spazio davvero occupato: dopo una rotazione Safari può dare innerWidth/innerHeight ancora vecchi e l'immagine resterebbe stirata
+const cambiata=()=>{const c=$('c');return c.clientWidth>0&&c.clientHeight>0&&(c.clientWidth!==W||c.clientHeight!==H)};
+function size(){W=$('c').clientWidth;H=$('c').clientHeight;if(!W||!H)return;const cs=getComputedStyle($('ins'));iL=parseFloat(cs.paddingLeft)||0;iR=parseFloat(cs.paddingRight)||0;const d=Math.min(2,devicePixelRatio||1);hc.width=W*d;hc.height=H*d;S.size(W,H,S.q||Math.min(1.75,devicePixelRatio||1))}
 const boot=o=>{load(o);try{S=new Scena($('c'))}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D';ui();return}size();scene();ui();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));if(!window.__fermo)requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
