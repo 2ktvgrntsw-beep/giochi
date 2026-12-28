@@ -1,7 +1,7 @@
 # Istruzioni per Claude Code
 
 - Rispondi in italiano. Testi dei giochi in italiano.
-- I due giochi sono separati: una modifica a uno non deve toccare la cartella dell'altro. Non creare codice condiviso.
+- I tre giochi sono separati: una modifica a uno non deve toccare le cartelle degli altri. Non creare codice condiviso.
 - Niente build, bundler o dipendenze esterne: HTML, CSS e JavaScript semplici, percorsi sempre relativi.
 - Il primo uso è su iPhone, a dito e in orizzontale; in verticale i giochi devono restare usabili. Devono funzionare anche su PC.
 
@@ -21,9 +21,16 @@
 - Dopo ogni modifica al solutore o ai materiali anche: `node reggi-il-serbatoio/test/fisica.js` (sforzi contro un solutore statico indipendente, simmetria).
 - I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
+## Un colpo
+- Cecchino chirurgico: da uno a tre bersagli precisi per missione, quasi tutti fermi, pochi colpi. Niente sparatutto né folla che corre.
+- `core.js`: simulazione pura (balistica, armi, missioni). `scena.js`: mondo 3D (Three.js r128), legge soltanto. `index.html`: interfaccia, comandi, audio, salvataggi.
+- Gli ostacoli che fermano i colpi sono solo `MONDI` e `b` della missione; i sostegni disegnati in `scena.js` non devono coprire il bersaglio.
+- Dopo ogni modifica ad armi, missioni o balistica: `node un-colpo/test/missioni.js` (ogni bersaglio colpibile con l'arma consigliata senza migliorie, economia sufficiente con una stella per missione).
+- Missioni nuove in coda a `LIVELLI`: i salvataggi le riconoscono per posizione.
+
 ## Regole da non rompere
 - Ogni gioco ha la copia di sicurezza su file: se aggiungi un campo ai salvataggi, aggiungilo anche a `pulisci()`, che accetta solo i campi conosciuti.
-- Salvataggi in localStorage: chiavi `contraerea3d` e `reggi1`. Non rinominarle e mantieni leggibili i dati vecchi.
+- Salvataggi in localStorage: chiavi `contraerea3d`, `reggi1` e `uncolpo1`. Non rinominarle e mantieni leggibili i dati vecchi.
 - L'origine github.io è condivisa con le altre app dell'account: non usare `localStorage.clear()` e non cancellare cache senza il prefisso del gioco.
 - Se aggiungi un file a un gioco, aggiungilo all'elenco `FILE` del suo `sw.js` e aumenta la versione della cache.
 - Il repository è pubblico: nessun dato personale.
