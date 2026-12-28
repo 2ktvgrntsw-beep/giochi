@@ -17,6 +17,7 @@
 - Si gioca in orizzontale (su iPhone comandi a destra); in verticale deve comunque restare usabile.
 - Tutto in `index.html`; il solutore sta tra `/*CORE*/` e `/*END*/`.
 - Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`. Ogni stella deve avere una struttura che la dimostra.
+- Dopo ogni modifica al solutore o ai materiali anche: `node reggi-il-serbatoio/test/fisica.js` (sforzi contro un solutore statico indipendente, simmetria).
 - I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
 ## Regole da non rompere
