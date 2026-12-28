@@ -50,7 +50,7 @@ const RUMS=`float hS(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);re
 float nS(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hS(i),hS(i+vec2(1,0)),f.x),mix(hS(i+vec2(0,1)),hS(i+vec2(1,1)),f.x),f.y);}
 float fS(vec2 p){return nS(p)*.55+nS(p*2.1+5.)*.3+nS(p*4.3+9.)*.15;}
 `;
-function vis(m,o={}){const{fibra=0,mondo=0,zo=1,sp='#5a4c38',mu=0,co=.35,ma=.35,liscia=.7,base=0,fine=.25}=o,prima=m.onBeforeCompile,k0=m.customProgramCacheKey();m.onBeforeCompile=s=>{prima.call(m,s);s.uniforms.vA={value:new THREE.Vector4(zo,mu,co,ma)};s.uniforms.vB={value:new THREE.Vector3(base,liscia,fine)};s.uniforms.vC={value:C(sp)};
+function vis(m,o={}){const{fibra=0,mondo=0,zo=1,sp='#5a4c38',mu=0,co=.35,ma=.35,liscia=.7,base=0,fine=.25}=o,prima=m.onBeforeCompile,k0=m.customProgramCacheKey(),notte=lv&&lv.e===4;m.onBeforeCompile=s=>{prima.call(m,s);s.uniforms.vA={value:new THREE.Vector4(zo,mu,co,ma)};s.uniforms.vB={value:new THREE.Vector3(base,liscia,fine)};s.uniforms.vC={value:C(sp)};
  s.vertexShader='varying vec3 vPw,vNw;varying float vKi;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  #ifdef USE_INSTANCING
  vPw=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vNw=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));vKi=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.98,78.23,37.7)))*4375.85);
@@ -66,11 +66,11 @@ function vis(m,o={}){const{fibra=0,mondo=0,zo=1,sp='#5a4c38',mu=0,co=.35,ma=.35,
  {vec3 lo=mapTexelToLinear(textureLod(map,vUv,6.)).rgb,mm=mapTexelToLinear(textureLod(map,vUv,10.)).rgb;tx.rgb*=mix(vec3(1.),mm/max(lo,vec3(.015)),vB.y);}
  #endif
  diffuseColor*=tx;`).replace('#include <color_fragment>',`#include <color_fragment>
- {vec2 q=abs(vNw.x)>.72?vPw.zy:abs(vNw.y)>.72?vPw.xz:vPw.xy;float al=vPw.y-vB.x,su=max(vNw.y,0.);diffuseColor.rgb*=1.-vA.w*.5+vA.w*fS(q*.23+7.);diffuseColor.rgb*=1.-vB.z*.5+vB.z*nS(q*5.3);
+ {vec2 q=abs(vNw.x)>.72?vPw.zy:abs(vNw.y)>.72?vPw.xz:vPw.xy;float al=vPw.y-vB.x,su=max(vNw.y,0.);${notte?'if(vPw.z>-20.)diffuseColor.rgb*=mix(1.15,.3,smoothstep(3.6,15.,vPw.y+2.2*sin(vPw.x*.47)+1.4*(nS(q*.31)-.5)));':''}diffuseColor.rgb*=1.-vA.w*.5+vA.w*fS(q*.23+7.);diffuseColor.rgb*=1.-vB.z*.5+vB.z*nS(q*5.3);
  float b=1.-smoothstep(0.,vA.x,al+(fS(q*vec2(1.1,.7)+3.)-.5)*vA.x*1.3);vec3 or=diffuseColor.rgb;diffuseColor.rgb=mix(or,vC*(.35+.65*dot(tx.rgb,vec3(.4,.5,.1))*1.4),b*.72);
  float st=(smoothstep(.6,.95,nS(vec2(q.x*5.3,q.y*.17+4.)))*nS(vec2(q.x*17.,q.y*.6))+.35*smoothstep(.55,.9,nS(vec2(q.x*1.6,q.y*.2)))*nS(q*vec2(3.,.7)))*(1.-su);diffuseColor.rgb*=1.-vA.z*st;
  float mm=smoothstep(.5,.7,fS(q*.5+13.)*.9+fS(q*3.+1.)*.22+su*.3+b*.18-.12)*vA.y;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.115,.028)*(.5+1.5*nS(q*9.)),mm*.85);}`)};
- m.customProgramCacheKey=()=>'vis'+(mondo?mondo:'')+(fibra?'f':'')+k0;return m}
+ m.customProgramCacheKey=()=>'vis'+(mondo?mondo:'')+(fibra?'f':'')+(notte?'n':'')+k0;return m}
 const TV=(k,tinta='#ffffff',o={},me=0)=>(k==='tavole'&&o.mondo&&(o.fibra=1),serba)('V'+[k,tinta,me]+JSON.stringify(o),()=>vis(TM(k,tinta,me,{}),o));
 const tm_=m=>({map:m.map,normalMap:m.normalMap,normalScale:m.normalScale,roughness:m.roughness,metalness:m.metalness,color:m.color});
 // foglie con ritaglio: colore del singolo ciuffo, luce che le attraversa, ombra col ritaglio
@@ -263,7 +263,7 @@ function solido(q,n){const e_=lv.e,[x,y,z,w,h,d,k]=q,f=z+d/2,cy=y+h/2;seme=Math.
   // falda posteriore, camino di lamiera, oggetti sul marciapiede
   const L=TV('tavole','#7d6c58',{mondo:1.3,zo:.01,ma:.6});cil(.13,.13,1.6,M('#5b5753',.6,.6),x+w*.3,y+h+.3,z-1);const X=x-w*.32;botte(X,f+.55);if(w>11.5)botte(X-.7,f+.5,.9);else panca(x+w*.3,f+.55)}
  // regole di facciata: zoccolo a bugne con botteghe, marcapiani, finestre con timpano, balconi, cornicione a mensole, mansarda
- function condominio(t){const pt=()=>TV('roccia','#e6dac2',{mondo:1.9,zo:.8,co:.7,ma:.35,sp:'#2e2a26',liscia:.7}),P=(a,b,c,W,H,D,rx=0,ry=0,rz=0)=>{lot('pi',()=>Forme.asse(1,1,1,.035,.008,3).fine(),pt);pz('pi',0,a,b,c,W,H,D,rx,ry,rz)},fr=()=>lotti.ba?null:M('#23262b',.4,.7);
+ function condominio(t){const pt=()=>TV('cemento','#e9dfca',{mondo:5,zo:.5,co:.45,ma:.3,sp:'#4a443c',liscia:.9}),P=(a,b,c,W,H,D,rx=0,ry=0,rz=0)=>{lot('pi',()=>Forme.asse(1,1,1,.035,.008,3).fine(),pt);pz('pi',0,a,b,c,W,H,D,rx,ry,rz)},fr=()=>lotti.ba?null:M('#23262b',.4,.7);
   const nx=Math.round(w/2.7),ny=Math.floor((h-1)/2.95),F=f+.09,im=t==='#c3b8a5'?'#3f5748':'#584236',po_=nx>>1,VA=[],VB=[],Z0=3.05;for(let i=0;i<nx;i++){const a=-w/2+w*(i+.5)/nx;VB.push([a,1.47,1.7,2.5,1]);for(let j=1;j<ny;j++)VA.push([a,1.75+j*2.95-Z0,1.25,1.65])}
   fronte(x,y+Z0,f,w,h-Z0,d,TV('intonaco',t,{zo:.01,co:1,ma:.4,liscia:.6}),4,VA,.24);fronte(x,y,F,w+.16,Z0,d+.16,TV('pietra','#a89d8b',{zo:.9,sp:'#25221f',co:.6,ma:.3,liscia:.75}),4,VB,.34);
   P(x,.32,F+.02,w+.24,.64,.12);for(let j=2;j<=ny;j++)P(x,j*2.95-.17,f+.05,w+.06,.14,.14);for(const[Y,H,D]of[[3.0,.1,.2],[3.12,.16,.36],[3.25,.08,.26]])P(x,Y,f+.14,w+.3,H,D);
