@@ -36,11 +36,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#h{pointer
 #hv{width:84px;height:84px;right:calc(108px + max(14px,env(safe-area-inset-right,0px)));bottom:max(14px,env(safe-area-inset-bottom,0px))}#hv i{background:#b9c46a80}
 #zm{width:66px;height:66px;right:calc(20px + max(14px,env(safe-area-inset-right,0px)));bottom:calc(114px + max(20px,env(safe-area-inset-bottom,0px)))}#zm[aria-pressed=true]{background:#efe6d2;color:var(--ink)}
 .fire.on{background:#5a2c1799}.fire.jam{border-color:#ff6a45}
+#am{width:62px;height:62px;font-size:14px;right:calc(122px + max(14px,env(safe-area-inset-right,0px)));bottom:calc(106px + max(14px,env(safe-area-inset-bottom,0px)))}#am b{display:block;font-size:18px;line-height:1}#am.p{background:#5d6138d0;border-color:#dfe8a0}#am.i{background:#a5762bd0;border-color:#ffe3a0}
 #hint{position:absolute;left:max(14px,env(safe-area-inset-left,0px));bottom:24px;width:130px;color:#fff;font-size:15px;line-height:1.2;text-shadow:0 1px 4px #000;pointer-events:none}
 </style>
 <div id="play" hidden><div id="hud"><div class="in"><span id="ht">Integrità</span><i><i id="hp"></i></i></div><div>Ondata<b id="hw"></b></div><div>Punti<b id="hs"></b></div><button id="pause" aria-label="Pausa">II</button></div>
 <div id="feed" aria-live="polite"></div><div id="hint">Trascina qui per mirare</div>
-<button class="fire" id="zm" aria-pressed="false" aria-label="Mirino con ingrandimento">Mirino</button><button class="fire" id="hv"><i></i>Cannone</button><button class="fire" id="mg"><i></i>Mitragliera</button></div>
+<button class="fire" id="zm" aria-pressed="false" aria-label="Mirino con ingrandimento">Mirino</button><button class="fire" id="am" hidden aria-label="Cambia munizione del cannone"></button><button class="fire" id="hv"><i></i>Cannone</button><button class="fire" id="mg"><i></i>Mitragliera</button></div>
 <div id="msg" role="status"></div><div id="ins"></div>
 <style>
 .sheet{position:absolute;left:0;right:0;bottom:0;background:#efe6d2f7;padding:12px 16px max(12px,env(safe-area-inset-bottom,0px));max-height:100%;overflow-y:auto}
@@ -62,6 +63,8 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 .up i{display:inline-block;width:14px;height:8px;margin:0 3px 1px 0;background:#cbbd9c;border-radius:2px}.up i.on{background:var(--olive)}.up button{background:#e2b64c;min-width:94px;padding:0 8px}
 #menu .top{align-items:center;gap:6px}#menu .top h1{flex:1;font-size:27px}#tot{display:block;font-size:15px;font-weight:500;margin-top:2px}.top button{padding:0 10px;font-size:15px;white-space:nowrap}#menu .pian{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#salv h3{font-size:18px;margin:10px auto 0}.sv{display:flex;align-items:center;gap:8px;border-top:1px solid #cbbd9c;padding:6px 0;line-height:1.15}.sv span{flex:1}.sv small{display:block;font-size:14px}.sv button,.sv a{padding:0 13px}.no{background:var(--red)!important;color:#fff}
 .pian{display:block;margin-top:8px;padding:11px 12px;border-radius:6px;background:var(--olive);color:#fff;text-decoration:none;font-size:15px;line-height:1.2}.pian b{font-size:17px;margin-right:4px}.pian span{white-space:nowrap}
+#mun{display:block;width:100%;margin-top:6px;padding:4px 12px;text-align:left;font-size:15px;line-height:1.15}#mun b{font-size:16px}
+#tab{max-width:340px;margin-left:0}@media (orientation:portrait){#tab{max-width:600px}}#ups .up span.n{white-space:nowrap;font-size:15px}
 .ruota{display:none}
 @media (orientation:portrait) and (pointer:coarse){.ruota{display:block;font-weight:700;color:var(--red)}}
 @media (orientation:landscape){
@@ -69,7 +72,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
  .sheet>*{max-width:900px}
  #menu>*,#end>*{margin-left:0;margin-right:0;width:100%}
  #menu,#end{display:grid;grid-template-columns:repeat(2,minmax(0,440px));justify-content:center;column-gap:18px}
- #menu>*{grid-column:1}#menu #mis{grid-column:2;grid-row:1/8;margin:0;align-self:center}#menu #mis button:first-child{border-top:0}
+ #menu>*{grid-column:1}#menu #mis{grid-column:2;grid-row:1/5;margin:0;align-self:center}#menu #mun{grid-column:2;grid-row:5/7;margin:0;align-self:end}#menu #mis button:first-child{border-top:0}
  #end>*{grid-column:1}#end #rs{grid-column:2;grid-row:1/5;align-self:center;margin:0}
  #ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}
 }
@@ -79,12 +82,12 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 @media (orientation:landscape) and (max-width:740px){#menu .top h1{font-size:23px}#menu .top button{padding:0 7px;font-size:14px}#bat{gap:3px}#bat button{font-size:12.5px}#menu .row{gap:5px}#menu .row button{padding:0 8px;font-size:15px}#menu .row .go{font-size:18px}.up button{min-width:80px;font-size:15px}}
 </style>
 <section class="sheet" id="menu"><div class="top"><h1>Contraerea<small id="tot"></small></h1><button id="snd">Audio sì</button><button id="sv">Salvataggi</button></div><p class="ruota">Gira il telefono: si gioca in orizzontale.</p><a class="pian" href="pianificazione.html"><b>Pianificazione</b> difendi Londra dall’alto <span id="pst"></span></a>
-<div class="seg" id="bat" role="group" aria-label="Battaglia"></div><div id="mis" role="group" aria-label="Missione"></div><p id="md"></p>
+<div class="seg" id="bat" role="group" aria-label="Battaglia"></div><div id="mis" role="group" aria-label="Missione"></div><p id="md"></p><button id="mun"></button>
 <div class="seg" id="dif" role="group" aria-label="Difficoltà"></div>
 <div class="row"><button class="shopb">Officina</button><button id="capo" hidden>Da capo</button><button id="go" class="go">Ai pezzi</button></div></section>
 <section class="sheet" id="end" hidden><h2 id="et"></h2><div class="big" id="es" aria-hidden="true"></div><p id="ep"></p><ul id="rs"></ul>
 <div class="row"><button id="home">Missioni</button><button class="shopb">Officina</button><button id="again" class="go">Riprova</button></div></section>
-<section class="sheet" id="shop" hidden><h2>Officina</h2><p id="cr"></p><div id="ups"></div><div class="row"><button id="back" class="go">Torna al fronte</button></div></section>
+<section class="sheet" id="shop" hidden><h2>Officina</h2><div class="seg" id="tab" role="group" aria-label="Reparto"><button data-t="0">Migliorie</button><button data-t="1">Munizioni</button></div><p id="cr"></p><div id="ups"></div><div class="row"><button id="back" class="go">Torna al fronte</button></div></section>
 <section class="sheet" id="salv" hidden><h2>Salvataggi</h2><div id="svl"></div><div class="row"><button id="svb" class="go">Torna al menu</button></div></section><input id="file" type="file" accept=".json,application/json" hidden>
 <script src="three.min.js"></script>
 <script src="core.js"></script>
@@ -93,9 +96,9 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 <script src="scena.js"></script>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st={b:0,m:0,df:0,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{},sosp:{}},G=null,S=null,mode='menu',last=0,endT=0,aim=[0,.3],locked=null,feed=[],msgT=0,W=0,H=0,fireMg=false,zm=false,iL=0,iR=0,slow=0,fr=0,drags=new Map(),from='menu',lag=0,used=0;
+let st={b:0,m:0,df:0,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{},sosp:{},mun:{p:0,i:0}},rep=0,G=null,S=null,mode='menu',last=0,endT=0,aim=[0,.3],locked=null,feed=[],msgT=0,W=0,H=0,fireMg=false,zm=false,iL=0,iR=0,slow=0,fr=0,drags=new Map(),from='menu',lag=0,used=0;
 const hc=$('h'),X=hc.getContext('2d'),kS=(d,b,m)=>d+'-'+b+'-'+m,stars=(d,b,m)=>st.s[kS(d,b,m)]||[0,0,0,0,0],nS=a=>a.reduce((x,y)=>x+(y?1:0),0),open_=(b,m)=>m===0||[0,1,2].some(d=>stars(d,b,m-1)[0]);
-const load=o=>{if(o&&o.s&&Array.isArray(o.up)&&o.up.length===5)st={...st,...o};if(o&&o.piano)st.piano=o.piano};
+const load=o=>{if(o&&o.s&&Array.isArray(o.up)&&o.up.length===5)st={...st,...o};if(o&&o.piano)st.piano=o.piano;st.mun={p:0,i:0,...st.mun}};
 try{load(JSON.parse(localStorage.getItem('contraerea3d')))}catch(e){}
 // l'altra pagina (pianificazione) scrive il campo piano: si tiene sempre la versione più recente
 const save=()=>{try{const o=JSON.parse(localStorage.getItem('contraerea3d'));if(o&&o.piano)st.piano=o.piano}catch(e){}scrivi()},scrivi=()=>{try{localStorage.setItem('contraerea3d',JSON.stringify(st))}catch(e){}};
@@ -112,16 +115,23 @@ function ui(){const b=BATTLES[st.b];if(!open_(st.b,st.m))st.m=0;const m=b.m[st.m
   $('mis').innerHTML=b.m.map((q,i)=>{const o=open_(st.b,i),s=nS(stars(st.df,st.b,i));return`<button data-i="${i}" aria-pressed="${i===st.m}" ${o?'':'disabled'} aria-label="${q.n}, ${s} stelle su 5"><span>${q.n}<small>${(z=>z?'In corso, ondata '+(z.w+1)+' di '+q.w.length:q.t)(st.sosp[kS(st.df,st.b,i)])}</small></span><span>${o?'★'.repeat(s)+'☆'.repeat(5-s):'Chiusa'}</span></button>`}).join('');
   $('md').textContent=m.d;const ps=st.piano&&st.piano.s&&st.piano.s[st.df];$('pst').textContent=(ps?'★'.repeat(nS(ps))+'☆'.repeat(5-nS(ps)):'')+(st.piano&&st.piano.part?' in corso':'');$('snd').textContent=st.snd?'Audio sì':'Audio no';document.querySelectorAll('.shopb').forEach(q=>{q.textContent='Officina ('+st.cr+')';q.hidden=mode==='pause'});
   $('menu').hidden=mode!=='menu';$('end').hidden=mode!=='end'&&mode!=='pause';$('shop').hidden=mode!=='shop';$('salv').hidden=mode!=='salv';if(mode==='salv')archivio();const sp=sospesa();$('go').textContent=sp?'Riprendi':'Ai pezzi';$('capo').hidden=!sp;if(sp)$('md').textContent=`Missione in corso, salvata all’ondata ${sp.w+1} di ${m.w.length}.`;$('play').hidden=mode!=='play';$('h').hidden=mode!=='play';
-  $('cr').textContent='Crediti: '+st.cr+'. Ne guadagni a ogni missione, anche se perdi; ad Asso il doppio che a Recluta. Se non hai ancora la mira sicura, parti da Caricamento e Carica esplosiva.';
-  $('ups').innerHTML=UP.map((q,i)=>{const l=st.up[i],mx=l>=4;return`<div class="up"><div><b>${q.n}</b> <span class="pip">${[0,1,2,3].map(j=>`<i class="${j<l?'on':''}"></i>`).join('')}</span><small>${q.cosa}</small>${q.dati.map(([t,f])=>`<small>${t}: <b>${f(q.v(l),l)}${mx?'':' → '+f(q.v(l+1),l+1)}</b></small>`).join('')}<em>${q.quando}</em></div><button data-u="${i}" ${mx||st.cr<COST[l]?'disabled':''}>${mx?'Massimo':COST[l]+' crediti'}</button></div>`}).join('')}
+  const mr=munRiga(m);$('mun').innerHTML=mr;$('mun').hidden=!mr;document.querySelectorAll('#tab button').forEach(q=>q.setAttribute('aria-pressed',+q.dataset.t===rep));
+  $('cr').textContent='Crediti: '+st.cr+(rep?'. Le munizioni si consumano sparando: quelle che riporti restano in magazzino.':'. Ne guadagni a ogni missione, anche se perdi; ad Asso il doppio che a Recluta. Se non hai ancora la mira sicura, parti da Caricamento e Carica esplosiva.');
+  $('ups').innerHTML=rep?magazzino():UP.map((q,i)=>{const l=st.up[i],mx=l>=4;return`<div class="up"><div><b>${q.n}</b> <span class="pip">${[0,1,2,3].map(j=>`<i class="${j<l?'on':''}"></i>`).join('')}</span><small>${q.cosa}</small>${q.dati.map(([t,f])=>`<small>${t}: <b>${f(q.v(l),l)}${mx?'':' → '+f(q.v(l+1),l+1)}</b></small>`).join('')}<em>${q.quando}</em></div><button data-u="${i}" ${mx||st.cr<COST[l]?'disabled':''}>${mx?'Massimo':COST[l]+' crediti'}</button></div>`}).join('')}
+// quante se ne portano: quelle in magazzino, fino al massimo per missione, tolte quelle già sparate prima di sospenderla
+const porta=(n,k,m,us=0)=>MUN[k].si(m)?Math.max(0,Math.min(n,MUN[k].max-us)):0;
+const munRiga=m=>{const a=K_.filter(k=>MUN[k].si(m)).map(k=>`${MUN[k].n} ${porta(st.mun[k],k,m)}`);return a.length?`<b>Munizioni speciali</b> ${a.join(', ')}. Tocca per comprarle`:m.prox?'<b>Munizioni speciali</b> prossimità già in dotazione':''};
+const magazzino=()=>K_.map(k=>{const q=MUN[k],n=st.mun[k],m=BATTLES[st.b].m[st.m],si=q.si(m);return`<div class="up"><div><b>${q.n}</b> <span class="n">in magazzino: <b>${n}</b></span><small>${q.cosa}</small><small>Cassa: <b>${q.cassa} ${q.u}</b>. In missione ne porti <b>al massimo ${q.max}</b></small><em>${si?q.quando:q.no+' Per la missione scelta non ti serve.'}</em></div><button data-c="${k}" ${st.cr<q.costo||n+q.cassa>999?'disabled':''}>${q.costo} crediti</button></div>`}).join('');
+function cambia(){if(!G||G.over)return;const a=['t',...K_.filter(k=>G.mun[k]>0)];if(a.length<2)return;G.tipo=a[(a.indexOf(G.tipo)+1)%a.length];colpo()}
+function colpo(){const a=G&&K_.some(k=>G.mun[k]>0),q=$('am');q.hidden=!a;if(!a)return;const k=G.mun[G.tipo]>0?G.tipo:'t';q.className='fire '+k;q.innerHTML=k==='t'?'A tempo':`${MUN[k].b}<b>${G.mun[k]}</b>`;q.setAttribute('aria-label',`Munizione del cannone: ${k==='t'?'a tempo':MUN[k].n+', '+G.mun[k]+' rimaste'}. Tocca per cambiarla`)}
 const tier=()=>{const t=st.up.reduce((a,b)=>a+b,0);return t>=13?2:t>=5?1:0};
 const zoom=v=>{zm=v;$('zm').setAttribute('aria-pressed',v)};
 const scene=()=>{S.build(st.b,st.m);if(S.tier!==tier())S.mkGun(tier())};
 function say(t,s,ms){const m=$('msg');m.textContent=t;if(s){const q=document.createElement('small');q.textContent=s;m.append(q)}clearTimeout(msgT);msgT=setTimeout(()=>m.textContent='',ms)}
 const note=t=>{feed.push([t,4]);if(feed.length>4)feed.shift()};
 /* ---------- salvataggi: missione sospesa all'inizio dell'ultima ondata raggiunta, copia di sicurezza ---------- */
-const sospesa=()=>st.sosp[kS(st.df,st.b,st.m)],CAMPI=['hp','score','down','fled','through','fired','hits'];
-function sospendi(){if(!G.wave)return;const o={w:G.wave,tot:G.tot-G.m.w[G.wave].reduce((a,q)=>a+q[2],0)};for(const k of CAMPI)o[k]=G[k];st.sosp[kS(st.df,st.b,st.m)]=o;save()}
+const sospesa=()=>st.sosp[kS(st.df,st.b,st.m)],CAMPI=['hp','score','down','fled','through','fired','hits','up_','ui_'],K_=['p','i'];
+function sospendi(){if(!G.wave)return;const o={w:G.wave,tot:G.tot-G.m.w[G.wave].reduce((a,q)=>a+q[2],0)};G.up_=G.us.p;G.ui_=G.us.i;for(const k of CAMPI)o[k]=G[k];st.sosp[kS(st.df,st.b,st.m)]=o;save()}
 let sicuro='',arrivo=null,avviso='';
 const riass=o=>`${Object.values(o.s).reduce((a,q)=>a+nS(q),0)} stelle e ${o.cr} crediti`;
 function archivio(){const part=st.piano&&st.piano.part;$('svl').innerHTML=arrivo?`<h3>Ripristinare questa copia?</h3><p>Contiene ${riass(arrivo)}. <b>Sostituisce tutto quello che c’è ora</b> (${riass(st)}).</p><div class="row"><button data-a="si" class="no">Sostituisci</button><button data-a="annulla">Annulla</button></div>`:
@@ -141,12 +151,13 @@ const scarica=f=>{const a=document.createElement('a');a.href=URL.createObjectURL
 // Da un file si accettano solo i campi conosciuti, con i tipi giusti.
 function pulisci(j){if(!j||j.gioco!=='contraerea'||!j.dati||!j.dati.s||!Array.isArray(j.dati.up))return null;const o=j.dati,n=v=>Number.isFinite(v)&&v>=0?v:0,int=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:0,st5=v=>[0,1,2,3,4].map(i=>Array.isArray(v)&&v[i]?1:0);
   const mappa=(x,f)=>Object.fromEntries(Object.entries(x||{}).filter(([k])=>/^[0-2]-[0-4]-[0-3]$/.test(k)).map(([k,v])=>[k,f(v,k)]).filter(q=>q[1]!==null));
-  return{b:int(o.b,4),m:int(o.m,3),df:int(o.df,2),snd:o.snd!==false,up:[0,1,2,3,4].map(i=>int(o.up[i],4)),cr:Math.floor(n(o.cr)),s:mappa(o.s,st5),rec:mappa(o.rec,n),
+  return{b:int(o.b,4),m:int(o.m,3),df:int(o.df,2),snd:o.snd!==false,up:[0,1,2,3,4].map(i=>int(o.up[i],4)),cr:Math.floor(n(o.cr)),mun:{p:int(o.mun&&o.mun.p,999),i:int(o.mun&&o.mun.i,999)},s:mappa(o.s,st5),rec:mappa(o.rec,n),
     sosp:mappa(o.sosp,(v,k)=>{const[,b,m]=k.split('-');if(!v||!Number.isInteger(v.w)||v.w<1||v.w>=BATTLES[b].m[m].w.length)return null;const q={w:v.w,tot:n(v.tot)};for(const c of CAMPI)q[c]=n(v[c]);return q}),
     piano:{guida:1,s:Object.fromEntries([0,1,2].filter(d=>o.piano&&o.piano.s&&o.piano.s[d]).map(d=>[d,st5(o.piano.s[d])]))}}}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;arrivo=null;try{if(f.size<2e6)arrivo=pulisci(JSON.parse(await f.text()))}catch(_){}avviso=arrivo?'':'Il file non è una copia di Contraerea.';ui()};
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-function play(rip){audio();scene();S.reset();S.id=null;S.build(st.b,st.m);G=new Game(st.b,st.m,S.tg,st.up,st.df);const sp=rip===true&&sospesa();if(sp){for(const k of[...CAMPI,'tot'])G[k]=sp[k];G.wave=sp.w-1}aim=[0,.3];feed=[];endT=0;fireMg=false;zoom(false);drags.clear();mode='play';ui();$('hint').hidden=used>2;const m=G.m;say(m.n,m.stop!==undefined?'Lasciane passare al massimo '+m.stop:m.prox?'Spoletta di prossimità attiva':'Proteggi l’obiettivo',2600)}
+function play(rip){audio();scene();S.reset();S.id=null;S.build(st.b,st.m);G=new Game(st.b,st.m,S.tg,st.up,st.df);const sp=rip===true&&sospesa();if(sp){for(const k of[...CAMPI,'tot'])G[k]=sp[k]||0;G.wave=sp.w-1;G.us={p:G.up_,i:G.ui_}}else G.us={p:0,i:0};
+  for(const k of K_)G.mun[k]=porta(st.mun[k],k,G.m,G.us[k]);aim=[0,.3];feed=[];endT=0;fireMg=false;zoom(false);drags.clear();mode='play';ui();colpo();$('hint').hidden=used>2;const m=G.m;say(m.n,m.stop!==undefined?'Lasciane passare al massimo '+m.stop:m.prox?'Spoletta di prossimità attiva':'Proteggi l’obiettivo',2600)}
 function finish(){mode='end';$('msg').textContent='';const s=G.stars(),k=kS(st.df,st.b,st.m),o=stars(st.df,st.b,st.m),gain=Math.floor(G.score/10*G.df.cr);st.s[k]=o.map((x,i)=>x||s[i]?1:0);const rec=G.score>(st.rec[k]||0);if(rec)st.rec[k]=G.score;st.cr+=gain;delete st.sosp[k];save();
   const q=G.m.stop!==undefined;$('et').textContent=G.over>0?'Missione compiuta':q?'Il ponte aereo ha retto':'Difese travolte';$('es').textContent='★'.repeat(nS(s))+'☆'.repeat(5-nS(s));
   $('ep').textContent=`${DIFF[st.df].n}. ${G.score} punti${rec?', nuovo record':''}, ${gain} crediti. Abbattuti ${G.down}, messi in fuga ${G.fled}, su ${G.tot}.`;
@@ -159,15 +170,15 @@ $('bat').onclick=e=>{const b=e.target.closest('button');if(b){st.b=+b.dataset.i;
 $('mis').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){st.m=+b.dataset.i;save();ui();scene()}};
 $('dif').onclick=e=>{const b=e.target.closest('button');if(b){st.df=+b.dataset.i;save();ui()}};
 $('snd').onclick=()=>{st.snd=!st.snd;if(!st.snd&&dr)dr.g.gain.value=0;save();ui()};
-document.querySelectorAll('.shopb').forEach(q=>q.onclick=()=>{from=mode;mode='shop';ui()});$('back').onclick=()=>{mode=from;ui();scene()};
-$('ups').onclick=e=>{const q=e.target.closest('button');if(!q||q.disabled)return;const i=+q.dataset.u,l=st.up[i];if(l<4&&st.cr>=COST[l]){st.cr-=COST[l];st.up[i]++;save();ui()}};
+document.querySelectorAll('.shopb').forEach(q=>q.onclick=()=>{from=mode;mode='shop';rep=0;ui()});$('mun').onclick=()=>{if(BATTLES[st.b].m[st.m].prox)return;from=mode;mode='shop';rep=1;ui()};$('tab').onclick=e=>{const q=e.target.closest('button');if(q){rep=+q.dataset.t;ui();$('shop').scrollTop=0}};$('back').onclick=()=>{mode=from;ui();scene()};
+$('ups').onclick=e=>{const q=e.target.closest('button');if(!q||q.disabled)return;const c=q.dataset.c;if(c){if(st.cr>=MUN[c].costo){st.cr-=MUN[c].costo;st.mun[c]+=MUN[c].cassa;save();ui()}return}const i=+q.dataset.u,l=st.up[i];if(l<4&&st.cr>=COST[l]){st.cr-=COST[l];st.up[i]++;save();ui()}};
 /* ---------- comandi: si mira trascinando ovunque, anche tenendo premuto il fuoco ---------- */
-const down=(e,k)=>{if(mode!=='play')return;e.preventDefault();drags.set(e.pointerId,[e.clientX,e.clientY]);try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}if(k==='mg')fireMg=true;if(k==='hv')cannon();if(k==='zm')zoom(!zm);if(!k&&e.button===2)return zoom(!zm);if(!k){used++;$('hint').hidden=true}};
+const down=(e,k)=>{if(mode!=='play')return;e.preventDefault();drags.set(e.pointerId,[e.clientX,e.clientY]);try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}if(k==='mg')fireMg=true;if(k==='hv')cannon();if(k==='zm')zoom(!zm);if(k==='am')return cambia();if(!k&&e.button===2)return zoom(!zm);if(!k){used++;$('hint').hidden=true}};
 const move=e=>{const d=drags.get(e.pointerId);if(!d||mode!=='play')return;const k=2.7/Math.max(380,Math.min(W,H*1.5,900))*S.cam.fov/S.f0;aim[0]=clamp(aim[0]+(e.clientX-d[0])*k*.62,-1.75,1.75);aim[1]=clamp(aim[1]-(e.clientY-d[1])*k*.55,-.04,1.3);d[0]=e.clientX;d[1]=e.clientY};
 const upp=(e,k)=>{drags.delete(e.pointerId);if(k==='mg')fireMg=false};
-for(const[i,k]of[['c',0],['mg','mg'],['hv','hv'],['zm','zm']]){const q=$(i);q.addEventListener('pointerdown',e=>down(e,k));q.addEventListener('pointermove',move);q.addEventListener('pointerup',e=>upp(e,k));q.addEventListener('pointercancel',e=>upp(e,k))}
+for(const[i,k]of[['c',0],['mg','mg'],['hv','hv'],['zm','zm'],['am','am']]){const q=$(i);q.addEventListener('pointerdown',e=>down(e,k));q.addEventListener('pointermove',move);q.addEventListener('pointerup',e=>upp(e,k));q.addEventListener('pointercancel',e=>upp(e,k))}
 document.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Space'){e.preventDefault();fireMg=true}if(e.code==='KeyF'&&!e.repeat)cannon();if(e.code==='KeyZ'&&!e.repeat)zoom(!zm);if(e.code==='Escape')pause();const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.code];if(k){e.preventDefault();const q=zm?.012:.03;aim[0]+=k[0]*q;aim[1]=clamp(aim[1]+k[1]*q,-.04,1.3)}});
+addEventListener('keydown',e=>{if(mode!=='play')return;if(e.code==='Space'){e.preventDefault();fireMg=true}if(e.code==='KeyF'&&!e.repeat)cannon();if(e.code==='KeyZ'&&!e.repeat)zoom(!zm);if(e.code==='KeyC'&&!e.repeat)cambia();if(e.code==='Escape')pause();const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.code];if(k){e.preventDefault();const q=zm?.012:.03;aim[0]+=k[0]*q;aim[1]=clamp(aim[1]+k[1]*q,-.04,1.3)}});
 $('c').addEventListener('wheel',e=>{if(mode==='play'&&Math.abs(e.deltaY)>4)zoom(e.deltaY<0)},{passive:true});
 addEventListener('keyup',e=>{if(e.code==='Space')fireMg=false});
 const cannon=()=>{if(G&&!G.over){G.aim=aim.slice();if(G.heavy(near(.35))){S.muzzle(1,-1);S.muzzle(1,1);S.rh=1;S.shake=Math.max(S.shake,1.6);noise(.6,700,.5)}}};
@@ -177,6 +188,8 @@ function near(lim){let b=null,bd=lim;for(const p of G.pl){if(p.doom)continue;con
 function event(e){const p=e.p;
   if(e.e==='auto'){S.rs=e.s>0?1:0;S.rc=1;S.muzzle(0);noise(.13,2600,.09)}
   if(e.e==='flak'){const[x,y,z]=e.pos;S.puff(x,y,z,{r:7,gr:60,l:.1,c:[9,7,4],e:1,a:.9});for(let i=0;i<12;i++)S.puff(x+rnd(-7,7),y+rnd(-7,7),z+rnd(-7,7),{vx:rnd(-7,7),vy:rnd(-6,6),vz:rnd(-7,7),r:rnd(5,9),gr:3.4,l:rnd(1.8,4),c:[.045,.042,.042],a:.75,d:1.6});far(e.pos,.4,800,.5)}
+  if(e.e==='usa'){G.us[e.k]++;st.mun[e.k]=Math.max(0,st.mun[e.k]-1);save();colpo();if(!G.mun[e.k])note(MUN[e.k].n+': finita')}
+  if(e.e==='luce'){noise(.25,1500,.5);note('Bengala acceso')}
   if(e.e==='spark'){S.puff(...e.pos,{r:.9,gr:9,l:.09,c:[8,5,2],e:1,a:1});S.puff(...e.pos,{r:.8,gr:3,l:.6,c:[.3,.29,.28],a:.4});used%2||noise(.05,3200,.05)}
   if(e.e==='dmg')note(p.t.n+': '+(e.part?e.part+' '+e.s:e.s));
   if(e.e==='kill'){if(p.k!=='v1')note(p.t.n+' abbattuto')}
@@ -199,7 +212,7 @@ function hud(dt){const d=hc.width/W;X.setTransform(d,0,0,d,0,0);X.clearRect(0,0,
   locked=near(.6)||null;X.font='600 14px "Barlow Condensed",sans-serif';X.textAlign='center';
   for(const p of T_){const[x,y,b]=proj(p.pos),on=!b&&x>6&&x<W-6&&y>6&&y<H-6;if(on){if(p===locked){const r=Math.max(16,p.t.span*p.t.z*.62*H/(2*Math.tan(S.cam.fov*Math.PI/360))/Math.hypot(...p.pos));ln(1.6,p.away?'#cfd3b0':'#ffd35c',()=>{for(const[u,v]of[[-1,-1],[1,-1],[1,1],[-1,1]]){X.moveTo(x+u*r,y+v*r*.7-v*7);X.lineTo(x+u*r,y+v*r*.7);X.lineTo(x+u*r-u*7,y+v*r*.7)}});
       const s=p.t.n+', '+Math.round(Math.hypot(...p.pos)/50)*50+' m';X.strokeStyle='#000b';X.lineWidth=3.5;const ty=y+r*.7+18;X.strokeText(s,x,ty);X.fillStyle='#fff';X.fillText(s,x,ty)}
-      if(st.df<2&&(p===locked||T_.length<4)){const[a,c,bb]=proj(G.lead(p));if(!bb)ln(2.2,p===locked?'#ff8a3c':'#ffffffa0',()=>{X.moveTo(a+7,c);X.arc(a,c,7,0,6.29);if(p===locked){X.moveTo(x,y);X.setLineDash([3,6]);X.lineTo(a,c)}});X.setLineDash([])}}
+      if(G.lit(p)||st.df<2&&(p===locked||T_.length<4)){const[a,c,bb]=proj(G.lead(p));if(!bb)ln(2.2,p===locked?'#ff8a3c':'#ffffffa0',()=>{X.moveTo(a+7,c);X.arc(a,c,7,0,6.29);if(p===locked){X.moveTo(x,y);X.setLineDash([3,6]);X.lineTo(a,c)}});X.setLineDash([])}}
     else{const[a]=angOf(p.pos),s=wrap(a-aim[0]),px=on?0:s>0?W-18-iR:18+iL,ey=angOf(p.pos)[1]-aim[1],py=clamp(cy-ey*H*.9,130,H-190);ln(3,p.a==='v1'||p.a==='pic'?'#ff8a3c':'#fff',()=>{const q=s>0?1:-1;X.moveTo(px-6*q,py-9);X.lineTo(px+4*q,py);X.lineTo(px-6*q,py+9)})}}
   const q=G.m.stop!==undefined;$('ht').textContent=q?'Passati '+G.through+' su '+G.m.stop:'Integrità '+Math.round(G.hp)+'%';const v=q?100-G.through/(G.m.stop+1)*100:G.hp;$('hp').style.width=v+'%';$('hp').style.background=v<35?'#e8603c':'';$('hw').textContent=Math.max(1,G.wave+1)+'/'+G.m.w.length;$('hs').textContent=G.score;
   $('mg').firstChild.style.height=G.heat*100+'%';$('mg').classList.toggle('jam',G.jam>0);$('mg').classList.toggle('on',fireMg);$('mg').lastChild.data=G.jam>0?'Raffredda':'Mitragliera';$('hv').firstChild.style.height=(1-G.rel/G.u[0])*100+'%';$('hv').lastChild.data=G.rel>0?'Carica':'Cannone';

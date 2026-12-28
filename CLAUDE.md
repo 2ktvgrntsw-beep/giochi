@@ -16,6 +16,7 @@
 - Londra di notte è oscurata: la luce viene da incendi e fari, niente lampioni accesi.
 - Dopo ogni modifica a `piano.js`, al volo o alle bombe: `node contraerea/test/pianificazione.js`.
 - Il cannone spara salve di due colpi (`SALVA` in `core.js`); l'officina spiega ogni miglioria con i valori calcolati da `UP`: se cambi un effetto, aggiorna `cosa` e `dati`.
+- Munizioni speciali (`MUN` in `core.js`): si comprano a casse, magazzino in `mun`, consumate in missione in `G.us` (nei `sosp`: `up_`, `ui_`). Il cannone regola già da solo la distanza di scoppio: la prossimità vale solo per danno e raggio (`PX`, `PR`). Dopo ogni modifica: `node contraerea/test/munizioni.js 2 2 12` (devono aiutare poco e costare più di quanto rendono).
 - Partite sospese: missioni in `sosp` (inizio dell'ultima ondata raggiunta), pianificazione in `piano.part` (`stato()`/`riprendi()` di `piano.js`). `save()` di `index.html` tiene sempre il campo `piano` più recente.
 - Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
 

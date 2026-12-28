@@ -55,6 +55,13 @@ const UP=[{n:'Caricamento cannone',v:l=>1.9*.87**l,cosa:'Accorcia l’attesa tra
   dati:[['Danno per colpo',v=>pc(v-1)]],quando:'Utile se colpisci spesso da vicino con la mitragliera.'},
  {n:'Raffreddamento',v:l=>.27*.84**l,cosa:'Puoi tenere premuta la mitragliera più a lungo prima che si surriscaldi. Se si blocca, il fermo resta di 2,4 s.',
   dati:[['Raffica continua',v=>f1(1/v)+' s'],['Colpi per raffica',v=>Math.round(1/v/.085)]],quando:'Serve solo se le canne ti si bloccano spesso: con raffiche brevi cambia poco.'}];
+// Munizioni speciali del cannone: si comprano a casse, si consumano sparando. max: quante se ne portano in missione. si: dove servono
+const LUCE=16,ILL=380,ABB=330; // illuminante: durata (s), raggio (m), errore aggiunto a chi sgancia abbagliato
+const PX=2,PR=1.3; // prossimità: danno e raggio rispetto al colpo a tempo
+const MUN={p:{n:'Prossimità',b:'Prossim.',cassa:6,max:12,costo:120,u:'salve',si:m=>!m.prox,no:'Ad Anversa è già in dotazione, gratis.',
+  cosa:'La spoletta sente l’aereo e scoppia nel punto più vicino. Danno doppio e scoppio più largo del 30% rispetto al colpo a tempo.',quando:'In Europa le batterie a terra la ebbero solo dal 1944: nelle battaglie prima è fuori dal suo tempo. Tienila per caccia e picchiatori.'},
+ i:{n:'Illuminante',b:'Illumin.',cassa:3,max:3,costo:90,u:'colpi',si:m=>['notte','tramonto','fumo'].includes(m.sky)&&m.w[0][0][1]!==V,no:'Serve solo di notte, al tramonto o nel fumo, contro aerei con equipaggio.',
+  cosa:`Non ferisce: accende un bengala che scende lento per ${LUCE} secondi. Entro ${ILL} metri abbaglia chi punta le bombe e ti segna l’anticipo di ogni aereo, anche ad Asso.`,quando:'Sparalo quando un gruppo si avvicina, prima che sganci.'}};
 // Difficoltà: danni subiti, robustezza e velocità degli aerei, crediti
 const DIFF=[{n:'Recluta',e:.5,tough:.65,v:.85,cr:.8},{n:'Veterano',e:1,tough:1,v:1,cr:1},{n:'Asso',e:1.45,tough:1.2,v:1.12,cr:1.6}];
 function axes(p){const ch=Math.cos(p.h),sh=Math.sin(p.h),cp=Math.cos(p.p),sp=Math.sin(p.p),cr=Math.cos(p.r),sr=Math.sin(p.r);
@@ -64,7 +71,8 @@ const toW=(p,a)=>{const z=p.t.z;return[0,1,2].map(i=>p.pos[i]+z*(p.R[i]*a[0]+p.U
 const toL=(p,w)=>{const d=[w[0]-p.pos[0],w[1]-p.pos[1],w[2]-p.pos[2]],z=p.t.z,o=a=>(d[0]*a[0]+d[1]*a[1]+d[2]*a[2])/z;return[o(p.R),o(p.U),o(p.F)]};
 class Game{
  constructor(b,m,targets,up=[0,0,0,0,0],diff=1,rnd=Math.random){this.df=DIFF[diff];this.b=BATTLES[b];this.m=this.b.m[m];this.tg=targets;this.up=up;this.u=UP.map((q,i)=>q.v(up[i]));this.rnd=rnd;this.bv=BV*this.u[2];
-  Object.assign(this,{t:0,hp:100,score:0,wave:-1,wt:0,gap:3,q:[],pl:[],bo:[],bu:[],sh:[],ev:[],heat:0,jam:0,rel:0,cd:0,down:0,fled:0,tot:0,through:0,fired:0,hits:0,over:0,side:1,mul:1,id:0,aim:[0,.2]})}
+  Object.assign(this,{t:0,hp:100,score:0,wave:-1,wt:0,gap:3,q:[],pl:[],bo:[],bu:[],sh:[],ev:[],heat:0,jam:0,rel:0,cd:0,down:0,fled:0,tot:0,through:0,fired:0,hits:0,over:0,side:1,mul:1,id:0,aim:[0,.2],mun:{p:0,i:0},tipo:'t',lu:[]})}
+ lit(p){return this.lu.some(l=>Math.hypot(l.pos[0]-p.pos[0],l.pos[1]-p.pos[1],l.pos[2]-p.pos[2])<ILL)}
  dir(){const[y,p]=this.aim;return[Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p)]}
  emit(e,o){this.ev.push({e,...o})}
  startWave(){this.wave++;this.wt=0;this.q=this.m.w[this.wave].flatMap(([k,a,n,dt,s])=>Array.from({length:n},(_,i)=>({k,a,t:s+i*dt}))).sort((x,y)=>x.t-y.t);this.tot+=this.q.length;this.emit('wave')}
@@ -129,27 +137,32 @@ class Game{
   const far=Math.hypot(p.pos[0],p.pos[2]);
   if(p.age>4&&(p.pos[2]>(this.fondo||260)||far>1350||p.away&&far>900)){p.dead=1;if(p.doom)return;if(p.away){this.fled++;this.score+=Math.round(p.t.pt*.6*this.mul);this.emit('fled',{p})}
    else if(p.a===C){this.through++;this.emit('pass',{p});if(this.through>this.m.stop)this.end(-1)}}}
- drop(p,k){const e=(1-(p.pilot<=.65?.4:1)*p.tail)*90+(k===0?16:8),R=this.rnd;let v;
+ drop(p,k){const e=(1-(p.pilot<=.65?.4:1)*p.tail)*90+(k===0?16:8)+(this.lit(p)?ABB:0),R=this.rnd;let v;
   if(k===2)v=[p.F[0]*36,0,p.F[2]*36];else if(k===1)v=p.vel.slice();else v=[p.vel[0],0,p.vel[2]];
   this.bo.push({k,pos:p.pos.slice(),v,er:[(R()-.5)*e*.12,(R()-.5)*e*.12],tg:p.tg});this.emit('drop',{p,k})}
  heavy(tgt){if(this.rel>0||this.over)return false;const d=this.dir();let r=650;if(tgt){const l=this.lead(tgt);r=Math.hypot(l[0]-EYE[0],l[1]-EYE[1],l[2]-EYE[2])}
+  const k=this.mun[this.tipo]>0?this.tipo:'t';if(k!=='t'){if(!--this.mun[k])this.tipo='t';this.emit('usa',{k})}
+  if(k==='i'){this.sh.push({pos:EYE.slice(),v:d.map(x=>x*this.bv),t:r/this.bv,k});this.rel=this.u[0];this.emit('heavy',{});return true}
   // salva di due colpi: scoppiano ai due lati del punto mirato, uno poco prima e uno poco dopo
-  const[y,p]=this.aim;for(const j of[-1,1]){const w=y+j*Math.min(.03,SALVA/r/Math.cos(p));this.sh.push({pos:EYE.slice(),v:[Math.sin(w)*Math.cos(p),d[1],-Math.cos(w)*Math.cos(p)].map(x=>x*this.bv),t:(r+j*SALVA)/this.bv})}
+  const[y,p]=this.aim;for(const j of[-1,1]){const w=y+j*Math.min(.03,SALVA/r/Math.cos(p));this.sh.push({pos:EYE.slice(),v:[Math.sin(w)*Math.cos(p),d[1],-Math.cos(w)*Math.cos(p)].map(x=>x*this.bv),t:(r+j*SALVA)/this.bv*(k==='p'?1.25:1),k})}
   this.rel=this.u[0];this.fired++;this.emit('heavy',{});return true}
  auto(dt){this.trig=1;if(this.jam>0||this.over)return;this.heat+=dt*this.u[4];if(this.heat>=1){this.heat=1;this.jam=2.4;this.emit('jam',{});return}
   this.cd-=dt;while(this.cd<=0){this.cd+=.085;this.side*=-1;const[y,p]=this.aim,R=this.rnd,s=.0045,a=y+(R()-.5)*s*2,b=p+(R()-.5)*s*2,d=[Math.sin(a)*Math.cos(b),Math.sin(b),-Math.cos(a)*Math.cos(b)];
    this.bu.push({pos:EYE.slice(),v:d.map(x=>x*this.bv),t:2,s:this.side});this.emit('auto',{s:this.side})}}
  lead(p){let q=p.pos,t=0;for(let i=0;i<5;i++){t=Math.hypot(q[0]-EYE[0],q[1]-EYE[1],q[2]-EYE[2])/this.bv;q=p.pos.map((x,j)=>x+p.vel[j]*t)}return q}
- burst(s){let h=0;const Rr=this.u[1];this.emit('flak',{pos:s.pos.slice(),R:Rr});
+ burst(s){let h=0;const px=s.k==='p',Rr=this.u[1]*(px?PR:1);this.emit('flak',{pos:s.pos.slice(),R:Rr});
   for(const p of this.pl){if(p.dead)continue;const l=toL(p,s.pos),d=Math.max(0,Math.hypot(...l)*p.t.z-p.t.span*.25*p.t.z);if(d<Rr){h=1;const q=1-d/Rr,n=5;
-    for(let i=0;i<n;i++){const f=[(this.rnd()-.5)*p.t.span*.9,0,(this.rnd()-.5)*p.t.len*.9];const c=[0,1,2].map(j=>f[j]*.65+clamp(l[j],-p.t.span/2,p.t.span/2)*.35);this.strike(p,c,.62*q*(1+.08*this.up[1]),1.2)}}}
+    for(let i=0;i<n;i++){const f=[(this.rnd()-.5)*p.t.span*.9,0,(this.rnd()-.5)*p.t.len*.9];const c=[0,1,2].map(j=>f[j]*.65+clamp(l[j],-p.t.span/2,p.t.span/2)*.35);this.strike(p,c,.62*q*(px?PX:1)*(1+.08*this.up[1]),1.2)}}}
   this.hits+=h}
  step(dt){this.t+=dt;
   if(!this.over){if(this.gap>0){this.gap-=dt;if(this.gap<=0)this.startWave()}else{this.wt+=dt;while(this.q.length&&this.q[0].t<=this.wt){const s=this.q.shift();this.spawn(s.k,s.a)}
    if(!this.q.length&&!this.pl.some(p=>!p.doom)&&!this.bo.length){if(this.wave===this.m.w.length-1)this.end(1);else{this.gap=3.5;this.emit('clear')}}}}
   this.rel=Math.max(0,this.rel-dt);if(this.jam>0){this.jam-=dt;this.heat=Math.max(0,this.jam/2.4)}else if(!this.trig){this.heat=Math.max(0,this.heat-dt*.42);this.cd=0}this.trig=0;
   for(const p of this.pl)if(!p.dead)this.fly(p,dt);
-  for(const s of this.sh){for(let i=0;i<3;i++)s.pos[i]+=s.v[i]*dt;s.t-=dt;let f=s.t<=0;if(this.m.prox&&!f)for(const p of this.pl)if(Math.hypot(p.pos[0]-s.pos[0],p.pos[1]-s.pos[1],p.pos[2]-s.pos[2])<20)f=true;if(f){s.dead=1;this.burst(s)}}
+  for(const s of this.sh){for(let i=0;i<3;i++)s.pos[i]+=s.v[i]*dt;s.t-=dt;let f=s.t<=0;if(this.m.prox&&!f)for(const p of this.pl)if(Math.hypot(p.pos[0]-s.pos[0],p.pos[1]-s.pos[1],p.pos[2]-s.pos[2])<20)f=true;
+   if(s.k==='p'&&!f){let d=1e9;for(const p of this.pl)if(!p.dead&&!p.doom)d=Math.min(d,Math.hypot(p.pos[0]-s.pos[0],p.pos[1]-s.pos[1],p.pos[2]-s.pos[2]));if(d<12||d<45&&d>s.d)f=true;s.d=d}
+   if(f){s.dead=1;if(s.k==='i'){const l={pos:[s.pos[0],s.pos[1]+25,s.pos[2]],t:LUCE};this.lu.push(l);this.emit('luce',{pos:l.pos})}else this.burst(s)}}
+  for(const l of this.lu){l.t-=dt;l.pos[1]-=5*dt}this.lu=this.lu.filter(l=>l.t>0);
   for(const b of this.bu){const a=b.pos.slice();for(let i=0;i<3;i++)b.pos[i]+=b.v[i]*dt;b.t-=dt;if(b.t<0){b.dead=1;continue}
    for(const p of this.pl){if(p.dead)continue;const sz=p.t.span*p.t.z*.6+12;if(Math.hypot(p.pos[0]-b.pos[0],p.pos[1]-b.pos[1],p.pos[2]-b.pos[2])>sz)continue;
     let best=9,bl=null;for(let k=0;k<=4;k++){const l=toL(p,a.map((x,i)=>x+(b.pos[i]-x)*k/4)),h=p.t.span/2;
