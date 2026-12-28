@@ -1,11 +1,12 @@
 Origine e licenze dei file in questa cartella. Tutti sono stati ritagliati, ricolorati, combinati e compressi per il gioco.
 
 CIELI E MATERIALI (c_*, t_*)
+Il cielo c_mattino e le onde t_onde_n sono calcolati per questo gioco. Navi, monumenti, gru, cannone, aerei e rovine sono modellati da codice (forme.js, scena.js).
 Panorami HDRI Haven, materiali Texture Haven e CC0 Textures, CC0 1.0. Presi dal pacchetto npm aframe-enviropacks.
 Mattoni dal pacchetto npm fitout-assets, CC0 1.0. Una parte delle nuvole è calcolata.
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
 
-TERRA E SELCIATO (parte di t_terra*, t_selciato*)
+TERRA, SELCIATO, ERBA, FOGLIE (parte di t_terra*, t_selciato*, t_erba*, parte di t_detriti*, f_quercia)
 Dal pacchetto npm @dgreenheck/ez-tree, licenza MIT:
 
 MIT License

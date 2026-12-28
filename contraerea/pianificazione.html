@@ -51,7 +51,7 @@ p{margin:4px 0}ul{list-style:none;margin:2px 0 4px;padding:0;font-size:15px}li{p
 </style></head><body>
 <main id="campo"><canvas id="c" aria-label="Mappa di Londra: tocca una postazione"></canvas><canvas id="h" aria-hidden="true"></canvas><div id="msg" role="status"></div><div id="feed" aria-live="polite"></div><div id="leg" hidden></div><div id="str"><button id="bcop" aria-pressed="true">Coperture</button><button id="bquo" aria-label="Quota della copertura"></button><button id="bgui" aria-label="Come si gioca">?</button></div><div id="info" role="status" hidden></div><section id="scheda" role="dialog" aria-label="Spiegazioni" hidden></section></main>
 <aside id="pan"><div class="top"><a href="index.html" aria-label="Torna al menu">‹</a><h1 id="tit"></h1><button id="binf" aria-pressed="false" aria-label="Spiega i comandi">i</button></div><div id="corpo"></div><div id="pie"></div></aside>
-<script src="three.min.js"></script><script src="core.js"></script><script src="resa.js"></script><script src="scena.js"></script><script src="piano.js"></script>
+<script src="three.min.js"></script><script src="core.js"></script><script src="resa.js"></script><script src="forme.js"></script><script src="scena.js"></script><script src="piano.js"></script>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const leggi=()=>{try{return JSON.parse(localStorage.getItem('contraerea3d'))||{}}catch(e){return{}}};

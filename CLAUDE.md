@@ -9,6 +9,8 @@
 - `core.js`: simulazione pura senza grafica (volo, danni per componente, missioni, difficoltà, officina).
 - `scena.js`: mondo 3D (Three.js r128). `index.html`: interfaccia, comandi, audio, ciclo di gioco.
 - `pianificazione.html` e `piano.js`: modalità vista dall'alto (prototipo su Londra). `piano.js` è simulazione pura e riusa `Game` di `core.js`; progressi in `contraerea3d`, campo `piano`.
+- `forme.js`: geometrie calcolate (cannone, navi, monumenti, gru, rovine, alberi), fuse per materiale: `Forme.x()` restituisce `{tipo: geometria}` e `opera()`/`serie()` in `build` di `scena.js` assegnano i materiali `MO`. Le superfici devono guardare fuori (niente facce al rovescio). `ist()` divide le istanze in spicchi attorno alla postazione; quelle con `fine` spariscono quando cala la qualità.
+- Niente opere alte vicino alle rotte: controlla col mirino che non coprano gli aerei.
 - `resa.js`: resa finale (occlusione, raggi di sole, scia, bagliore, tono, bordi lisci); ripiega sulla resa diretta se il telefono non regge. `Scena.prepara()` carica `modelli/` (cieli `c_*`, materiali `t_*`) e va attesa prima di `new Scena`. Ogni aggiunta va in `modelli/LICENZE.txt` e in `sw.js`.
 - `SKY[..].h` è l'orizzonte della foto del cielo: se cambi la foto rimisura la tinta, la usa anche la nebbia.
 - Londra di notte è oscurata: la luce viene da incendi e fari, niente lampioni accesi.
