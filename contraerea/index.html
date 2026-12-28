@@ -88,6 +88,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 <section class="sheet" id="salv" hidden><h2>Salvataggi</h2><div id="svl"></div><div class="row"><button id="svb" class="go">Torna al menu</button></div></section><input id="file" type="file" accept=".json,application/json" hidden>
 <script src="three.min.js"></script>
 <script src="core.js"></script>
+<script src="resa.js"></script>
 <script src="scena.js"></script>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -215,7 +216,7 @@ function tick(dt){
 // misura lo spazio davvero occupato: dopo una rotazione Safari può dare innerWidth/innerHeight ancora vecchi e l'immagine resterebbe stirata
 const cambiata=()=>{const c=$('c');return c.clientWidth>0&&c.clientHeight>0&&(c.clientWidth!==W||c.clientHeight!==H)};
 function size(){W=$('c').clientWidth;H=$('c').clientHeight;if(!W||!H)return;const cs=getComputedStyle($('ins'));iL=parseFloat(cs.paddingLeft)||0;iR=parseFloat(cs.paddingRight)||0;const d=Math.min(2,devicePixelRatio||1);hc.width=W*d;hc.height=H*d;S.size(W,H,S.q||Math.min(1.75,devicePixelRatio||1))}
-const boot=o=>{load(o);try{S=new Scena($('c'))}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D';ui();return}size();scene();ui();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));if(!window.__fermo)requestAnimationFrame(frame)};
+const boot=o=>{load(o);$('menu').hidden=true;$('msg').textContent='Carico…';Scena.prepara().then(()=>{$('msg').textContent='';try{S=new Scena($('c'))}catch(e){console.error(e);$('msg').textContent='Questo browser non riesce ad avviare la grafica 3D';ui();return}size();scene();ui();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,300));if(!window.__fermo)requestAnimationFrame(frame)})};
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 </script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
