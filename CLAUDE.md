@@ -9,6 +9,9 @@
 - `core.js`: simulazione pura senza grafica (volo, danni per componente, missioni, difficoltà, officina).
 - `scena.js`: mondo 3D (Three.js r128). `index.html`: interfaccia, comandi, audio, ciclo di gioco.
 - `pianificazione.html` e `piano.js`: modalità vista dall'alto (prototipo su Londra). `piano.js` è simulazione pura e riusa `Game` di `core.js`; progressi in `contraerea3d`, campo `piano`.
+- `resa.js`: resa finale (occlusione, raggi di sole, scia, bagliore, tono, bordi lisci); ripiega sulla resa diretta se il telefono non regge. `Scena.prepara()` carica `modelli/` (cieli `c_*`, materiali `t_*`) e va attesa prima di `new Scena`. Ogni aggiunta va in `modelli/LICENZE.txt` e in `sw.js`.
+- `SKY[..].h` è l'orizzonte della foto del cielo: se cambi la foto rimisura la tinta, la usa anche la nebbia.
+- Londra di notte è oscurata: la luce viene da incendi e fari, niente lampioni accesi.
 - Dopo ogni modifica a `piano.js`, al volo o alle bombe: `node contraerea/test/pianificazione.js`.
 - Il cannone spara salve di due colpi (`SALVA` in `core.js`); l'officina spiega ogni miglioria con i valori calcolati da `UP`: se cambi un effetto, aggiorna `cosa` e `dati`.
 - Partite sospese: missioni in `sosp` (inizio dell'ultima ondata raggiunta), pianificazione in `piano.part` (`stato()`/`riprendi()` di `piano.js`). `save()` di `index.html` tiene sempre il campo `piano` più recente.
@@ -25,7 +28,12 @@
 - Cecchino chirurgico: da uno a tre bersagli precisi per missione, quasi tutti fermi, pochi colpi. Niente sparatutto né folla che corre.
 - `core.js`: simulazione pura (balistica, armi, missioni). `scena.js`: mondo 3D (Three.js r128), legge soltanto. `index.html`: interfaccia, comandi, audio, salvataggi.
 - Gli ostacoli che fermano i colpi sono solo `MONDI` e `b` della missione; i sostegni disegnati in `scena.js` non devono coprire il bersaglio.
-- In `scena.js` materiali, figure ed edifici sono generati dal codice, senza immagini. Dopo ogni modifica alla scena controlla con `Scena.visibile(i,t)` che ogni bersaglio si veda dalla postazione: solo "Tre secondi" e "L'ultimo colpo" sono coperti a tratti, di proposito.
+- `persone.js`: figure umane (geometria, ossa e abiti da `modelli/persone.bin`, posa calcolata sul processore; `piega()` anima la caduta). `resa.js`: resa finale (occlusione, sfocatura, bagliore, tono, colore per epoca); se il telefono non regge ripiega sulla resa diretta.
+- `modelli/`: immagini e modelli con licenza libera; ogni aggiunta va in `modelli/LICENZE.txt`. `Scena.prepara(missione)` carica solo quelli dell'epoca e va attesa prima di `Scena.carica`. `sw.js` li serve dalla cache: se ne cambi uno, aumenta la versione.
+- Epoca 4 (città) è di sera, con pioggia e lampioni accesi; se il bersaglio sono i lampioni (`Buio in strada`) non se ne disegnano altri. `lac()` = vernice laccata, `cono()` = luce nell'aria, `pioggia()`.
+- Three.js (r128, anche in Contraerea) definisce macro come `m0`, `m1`, `r0`, `r1`, `v0`: non usarle come nomi negli shader.
+- Il replay del colpo decisivo (`avviaFilm` in `index.html`, `Scena.cinema`) segue la traiettoria vera e non cambia l'esito; si salta con un tocco, si spegne in pausa (campo `film`).
+- Dopo ogni modifica alla scena controlla con `Scena.visibile(i,t)` che ogni bersaglio si veda dalla postazione: solo "Tre secondi" e "L'ultimo colpo" sono coperti a tratti, di proposito.
 - Dopo ogni modifica ad armi, missioni o balistica: `node un-colpo/test/missioni.js` (ogni bersaglio colpibile con l'arma consigliata senza migliorie, economia sufficiente con una stella per missione).
 - Missioni nuove in coda a `LIVELLI`: i salvataggi le riconoscono per posizione.
 
