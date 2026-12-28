@@ -24,6 +24,7 @@
 - Tutto in `index.html`; il solutore sta tra `/*CORE*/` e `/*END*/`.
 - Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`. Ogni stella deve avere una struttura che la dimostra.
 - Dopo ogni modifica al solutore o ai materiali anche: `node reggi-il-serbatoio/test/fisica.js` (sforzi contro un solutore statico indipendente, simmetria).
+- Campi dei livelli: `ganci` (ancoraggi sopra il suolo), `rocce` (pareti piene), `varco` (rettangolo da lasciare libero), `osc`/`per` (quota di peso che va da un lato all’altro). Il solutore ignora varco e rocce: li fa rispettare `ostacolo()` quando si posa l’asta.
 - I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
 ## Un colpo
