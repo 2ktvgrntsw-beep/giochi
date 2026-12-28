@@ -11,6 +11,7 @@
 - `pianificazione.html` e `piano.js`: modalità vista dall'alto (prototipo su Londra). `piano.js` è simulazione pura e riusa `Game` di `core.js`; progressi in `contraerea3d`, campo `piano`.
 - Dopo ogni modifica a `piano.js`, al volo o alle bombe: `node contraerea/test/pianificazione.js`.
 - Il cannone spara salve di due colpi (`SALVA` in `core.js`); l'officina spiega ogni miglioria con i valori calcolati da `UP`: se cambi un effetto, aggiorna `cosa` e `dati`.
+- Partite sospese: missioni in `sosp` (inizio dell'ultima ondata raggiunta), pianificazione in `piano.part` (`stato()`/`riprendi()` di `piano.js`). `save()` di `index.html` tiene sempre il campo `piano` più recente.
 - Dopo ogni modifica a missioni, danni o armi: `node contraerea/test/bilanciamento.js 0,2,4`. Chi non spara deve perdere.
 
 ## Reggi il serbatoio
@@ -21,6 +22,7 @@
 - I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
 ## Regole da non rompere
+- Ogni gioco ha la copia di sicurezza su file: se aggiungi un campo ai salvataggi, aggiungilo anche a `pulisci()`, che accetta solo i campi conosciuti.
 - Salvataggi in localStorage: chiavi `contraerea3d` e `reggi1`. Non rinominarle e mantieni leggibili i dati vecchi.
 - L'origine github.io è condivisa con le altre app dell'account: non usare `localStorage.clear()` e non cancellare cache senza il prefisso del gioco.
 - Se aggiungi un file a un gioco, aggiungilo all'elenco `FILE` del suo `sw.js` e aumenta la versione della cache.

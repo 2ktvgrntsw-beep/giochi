@@ -78,5 +78,8 @@ class Piano extends Game{
   this.emit('sparo',{b})}
  step(dt){super.step(dt);if(this.over){this.fase='fine';return}
   if(this.fase==='attacco'){for(const b of this.bat)this.spara(b,dt);if(this.gap>1&&this.gap<10){this.gap=Infinity;this.fase='pausa';this.ordini=ORDINI;this.punti+=RINFORZI;this.bu=[];this.sh=[];this.emit('pausa')}}}
+ // salvataggio della partita, solo in pianificazione o tra due ondate (nessun aereo in volo)
+ stato(){const o={df:DIFF.indexOf(this.df),bat:this.bat.map(({mira,...b})=>b)};for(const k of['m','ob','punti','ordini','persi','wave','score','down','fled','tot','hp','fase','id'])o[k]=this[k];return JSON.parse(JSON.stringify(o))}
+ static riprendi(o){const g=new Piano(o.df),df=g.df;if(!['piano','pausa'].includes(o.fase)||o.ob.length!==OBIETTIVI.length||!o.bat.every(b=>TIPI[b.t]&&POSTI[b.i]))throw Error('salvataggio non valido');return Object.assign(g,o,{df,gap:Infinity})}
  stars(){const w=this.over>0;return[w,w&&this.hp>=50,w&&this.hp>=75,w&&(this.down+this.fled)/Math.max(1,this.tot)>=.7,w&&this.persi<=6]}
 }

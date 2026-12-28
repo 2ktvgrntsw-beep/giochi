@@ -60,6 +60,7 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 .big{font-size:34px;color:var(--red);letter-spacing:3px;line-height:1.1}
 .up{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid #cbbd9c;line-height:1.2}.up div{flex:1}.up small{display:block;font-size:15px}.up small b,.pip{white-space:nowrap}#cr{font-size:15px;margin-bottom:6px}.up small b{font-variant-numeric:tabular-nums}.up em{display:block;font-size:14px;color:#55523f}
 .up i{display:inline-block;width:14px;height:8px;margin:0 3px 1px 0;background:#cbbd9c;border-radius:2px}.up i.on{background:var(--olive)}.up button{background:#e2b64c;min-width:94px;padding:0 8px}
+#menu .top{align-items:center;gap:6px}#menu .top h1{flex:1;font-size:27px}#tot{display:block;font-size:15px;font-weight:500;margin-top:2px}.top button{padding:0 10px;font-size:15px;white-space:nowrap}#menu .pian{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#salv h3{font-size:18px;margin:10px auto 0}.sv{display:flex;align-items:center;gap:8px;border-top:1px solid #cbbd9c;padding:6px 0;line-height:1.15}.sv span{flex:1}.sv small{display:block;font-size:14px}.sv button,.sv a{padding:0 13px}.no{background:var(--red)!important;color:#fff}
 .pian{display:block;margin-top:8px;padding:11px 12px;border-radius:6px;background:var(--olive);color:#fff;text-decoration:none;font-size:15px;line-height:1.2}.pian b{font-size:17px;margin-right:4px}.pian span{white-space:nowrap}
 .ruota{display:none}
 @media (orientation:portrait) and (pointer:coarse){.ruota{display:block;font-weight:700;color:var(--red)}}
@@ -75,25 +76,27 @@ h1,h2{font-weight:700;line-height:1.02;margin:0 auto}h1{font-size:32px}.top h1{m
 #shop .row{position:sticky;background:var(--paper);padding:6px 0 max(10px,env(safe-area-inset-bottom,0px));margin-top:4px}
 #shop{padding-bottom:0}#shop .row{bottom:0}
 .row button{white-space:nowrap}
-@media (orientation:landscape) and (max-width:740px){#bat{gap:3px}#bat button{font-size:12.5px}#menu .row{gap:5px}#menu .row button{padding:0 8px;font-size:15px}#menu .row .go{font-size:18px}.up button{min-width:80px;font-size:15px}}
+@media (orientation:landscape) and (max-width:740px){#menu .top h1{font-size:23px}#menu .top button{padding:0 7px;font-size:14px}#bat{gap:3px}#bat button{font-size:12.5px}#menu .row{gap:5px}#menu .row button{padding:0 8px;font-size:15px}#menu .row .go{font-size:18px}.up button{min-width:80px;font-size:15px}}
 </style>
-<section class="sheet" id="menu"><div class="top"><h1>Contraerea</h1><span id="tot"></span></div><p class="ruota">Gira il telefono: si gioca in orizzontale.</p><a class="pian" href="pianificazione.html"><b>Pianificazione</b> schiera le batterie di Londra <span id="pst"></span></a>
+<section class="sheet" id="menu"><div class="top"><h1>Contraerea<small id="tot"></small></h1><button id="snd">Audio sì</button><button id="sv">Salvataggi</button></div><p class="ruota">Gira il telefono: si gioca in orizzontale.</p><a class="pian" href="pianificazione.html"><b>Pianificazione</b> difendi Londra dall’alto <span id="pst"></span></a>
 <div class="seg" id="bat" role="group" aria-label="Battaglia"></div><div id="mis" role="group" aria-label="Missione"></div><p id="md"></p>
 <div class="seg" id="dif" role="group" aria-label="Difficoltà"></div>
-<div class="row"><button id="snd">Audio sì</button><button class="shopb">Officina</button><button id="go" class="go">Ai pezzi</button></div></section>
+<div class="row"><button class="shopb">Officina</button><button id="capo" hidden>Da capo</button><button id="go" class="go">Ai pezzi</button></div></section>
 <section class="sheet" id="end" hidden><h2 id="et"></h2><div class="big" id="es" aria-hidden="true"></div><p id="ep"></p><ul id="rs"></ul>
 <div class="row"><button id="home">Missioni</button><button class="shopb">Officina</button><button id="again" class="go">Riprova</button></div></section>
 <section class="sheet" id="shop" hidden><h2>Officina</h2><p id="cr"></p><div id="ups"></div><div class="row"><button id="back" class="go">Torna al fronte</button></div></section>
+<section class="sheet" id="salv" hidden><h2>Salvataggi</h2><div id="svl"></div><div class="row"><button id="svb" class="go">Torna al menu</button></div></section><input id="file" type="file" accept=".json,application/json" hidden>
 <script src="three.min.js"></script>
 <script src="core.js"></script>
 <script src="scena.js"></script>
 <script>
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st={b:0,m:0,df:0,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{}},G=null,S=null,mode='menu',last=0,endT=0,aim=[0,.3],locked=null,feed=[],msgT=0,W=0,H=0,fireMg=false,zm=false,iL=0,iR=0,slow=0,fr=0,drags=new Map(),from='menu',lag=0,used=0;
+let st={b:0,m:0,df:0,snd:true,up:[0,0,0,0,0],cr:0,s:{},rec:{},sosp:{}},G=null,S=null,mode='menu',last=0,endT=0,aim=[0,.3],locked=null,feed=[],msgT=0,W=0,H=0,fireMg=false,zm=false,iL=0,iR=0,slow=0,fr=0,drags=new Map(),from='menu',lag=0,used=0;
 const hc=$('h'),X=hc.getContext('2d'),kS=(d,b,m)=>d+'-'+b+'-'+m,stars=(d,b,m)=>st.s[kS(d,b,m)]||[0,0,0,0,0],nS=a=>a.reduce((x,y)=>x+(y?1:0),0),open_=(b,m)=>m===0||[0,1,2].some(d=>stars(d,b,m-1)[0]);
 const load=o=>{if(o&&o.s&&Array.isArray(o.up)&&o.up.length===5)st={...st,...o};if(o&&o.piano)st.piano=o.piano};
 try{load(JSON.parse(localStorage.getItem('contraerea3d')))}catch(e){}
-const save=()=>{try{localStorage.setItem('contraerea3d',JSON.stringify(st))}catch(e){}};
+// l'altra pagina (pianificazione) scrive il campo piano: si tiene sempre la versione più recente
+const save=()=>{try{const o=JSON.parse(localStorage.getItem('contraerea3d'));if(o&&o.piano)st.piano=o.piano}catch(e){}scrivi()},scrivi=()=>{try{localStorage.setItem('contraerea3d',JSON.stringify(st))}catch(e){}};
 /* ---------- audio ---------- */
 let ac=null,nb=null,dr=null;
 const audio=()=>{if(!st.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(!nb){nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -104,9 +107,9 @@ const far=(p,v,f,l)=>{const d=Math.hypot(p[0],p[1],p[2]);noise(v*Math.min(1,160/
 function ui(){const b=BATTLES[st.b];if(!open_(st.b,st.m))st.m=0;const m=b.m[st.m];let t=0;for(const k in st.s)t+=nS(st.s[k]);$('tot').textContent=t+' stelle su 300';
   $('bat').innerHTML=BATTLES.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===st.b}">${q.n}</button>`).join('');
   $('dif').innerHTML=DIFF.map((q,i)=>`<button data-i="${i}" aria-pressed="${i===st.df}">${q.n}</button>`).join('');
-  $('mis').innerHTML=b.m.map((q,i)=>{const o=open_(st.b,i),s=nS(stars(st.df,st.b,i));return`<button data-i="${i}" aria-pressed="${i===st.m}" ${o?'':'disabled'} aria-label="${q.n}, ${s} stelle su 5"><span>${q.n}<small>${q.t}</small></span><span>${o?'★'.repeat(s)+'☆'.repeat(5-s):'Chiusa'}</span></button>`}).join('');
-  $('md').textContent=m.d;const ps=st.piano&&st.piano.s&&st.piano.s[st.df];$('pst').textContent=ps?'★'.repeat(nS(ps))+'☆'.repeat(5-nS(ps)):'';$('snd').textContent=st.snd?'Audio sì':'Audio no';document.querySelectorAll('.shopb').forEach(q=>{q.textContent='Officina ('+st.cr+')';q.hidden=mode==='pause'});
-  $('menu').hidden=mode!=='menu';$('end').hidden=mode!=='end'&&mode!=='pause';$('shop').hidden=mode!=='shop';$('play').hidden=mode!=='play';$('h').hidden=mode!=='play';
+  $('mis').innerHTML=b.m.map((q,i)=>{const o=open_(st.b,i),s=nS(stars(st.df,st.b,i));return`<button data-i="${i}" aria-pressed="${i===st.m}" ${o?'':'disabled'} aria-label="${q.n}, ${s} stelle su 5"><span>${q.n}<small>${(z=>z?'In corso, ondata '+(z.w+1)+' di '+q.w.length:q.t)(st.sosp[kS(st.df,st.b,i)])}</small></span><span>${o?'★'.repeat(s)+'☆'.repeat(5-s):'Chiusa'}</span></button>`}).join('');
+  $('md').textContent=m.d;const ps=st.piano&&st.piano.s&&st.piano.s[st.df];$('pst').textContent=(ps?'★'.repeat(nS(ps))+'☆'.repeat(5-nS(ps)):'')+(st.piano&&st.piano.part?' in corso':'');$('snd').textContent=st.snd?'Audio sì':'Audio no';document.querySelectorAll('.shopb').forEach(q=>{q.textContent='Officina ('+st.cr+')';q.hidden=mode==='pause'});
+  $('menu').hidden=mode!=='menu';$('end').hidden=mode!=='end'&&mode!=='pause';$('shop').hidden=mode!=='shop';$('salv').hidden=mode!=='salv';if(mode==='salv')archivio();const sp=sospesa();$('go').textContent=sp?'Riprendi':'Ai pezzi';$('capo').hidden=!sp;if(sp)$('md').textContent=`Missione in corso, salvata all’ondata ${sp.w+1} di ${m.w.length}.`;$('play').hidden=mode!=='play';$('h').hidden=mode!=='play';
   $('cr').textContent='Crediti: '+st.cr+'. Ne guadagni a ogni missione, anche se perdi; ad Asso il doppio che a Recluta. Se non hai ancora la mira sicura, parti da Caricamento e Carica esplosiva.';
   $('ups').innerHTML=UP.map((q,i)=>{const l=st.up[i],mx=l>=4;return`<div class="up"><div><b>${q.n}</b> <span class="pip">${[0,1,2,3].map(j=>`<i class="${j<l?'on':''}"></i>`).join('')}</span><small>${q.cosa}</small>${q.dati.map(([t,f])=>`<small>${t}: <b>${f(q.v(l),l)}${mx?'':' → '+f(q.v(l+1),l+1)}</b></small>`).join('')}<em>${q.quando}</em></div><button data-u="${i}" ${mx||st.cr<COST[l]?'disabled':''}>${mx?'Massimo':COST[l]+' crediti'}</button></div>`}).join('')}
 const tier=()=>{const t=st.up.reduce((a,b)=>a+b,0);return t>=13?2:t>=5?1:0};
@@ -114,14 +117,41 @@ const zoom=v=>{zm=v;$('zm').setAttribute('aria-pressed',v)};
 const scene=()=>{S.build(st.b,st.m);if(S.tier!==tier())S.mkGun(tier())};
 function say(t,s,ms){const m=$('msg');m.textContent=t;if(s){const q=document.createElement('small');q.textContent=s;m.append(q)}clearTimeout(msgT);msgT=setTimeout(()=>m.textContent='',ms)}
 const note=t=>{feed.push([t,4]);if(feed.length>4)feed.shift()};
-function play(){audio();scene();S.reset();S.id=null;S.build(st.b,st.m);G=new Game(st.b,st.m,S.tg,st.up,st.df);aim=[0,.3];feed=[];endT=0;fireMg=false;zoom(false);drags.clear();mode='play';ui();$('hint').hidden=used>2;const m=G.m;say(m.n,m.stop!==undefined?'Lasciane passare al massimo '+m.stop:m.prox?'Spoletta di prossimità attiva':'Proteggi l’obiettivo',2600)}
-function finish(){mode='end';$('msg').textContent='';const s=G.stars(),k=kS(st.df,st.b,st.m),o=stars(st.df,st.b,st.m),gain=Math.floor(G.score/10*G.df.cr);st.s[k]=o.map((x,i)=>x||s[i]?1:0);const rec=G.score>(st.rec[k]||0);if(rec)st.rec[k]=G.score;st.cr+=gain;save();
+/* ---------- salvataggi: missione sospesa all'inizio dell'ultima ondata raggiunta, copia di sicurezza ---------- */
+const sospesa=()=>st.sosp[kS(st.df,st.b,st.m)],CAMPI=['hp','score','down','fled','through','fired','hits'];
+function sospendi(){if(!G.wave)return;const o={w:G.wave,tot:G.tot-G.m.w[G.wave].reduce((a,q)=>a+q[2],0)};for(const k of CAMPI)o[k]=G[k];st.sosp[kS(st.df,st.b,st.m)]=o;save()}
+let sicuro='',arrivo=null,avviso='';
+const riass=o=>`${Object.values(o.s).reduce((a,q)=>a+nS(q),0)} stelle e ${o.cr} crediti`;
+function archivio(){const part=st.piano&&st.piano.part;$('svl').innerHTML=arrivo?`<h3>Ripristinare questa copia?</h3><p>Contiene ${riass(arrivo)}. <b>Sostituisce tutto quello che c’è ora</b> (${riass(st)}).</p><div class="row"><button data-a="si" class="no">Sostituisci</button><button data-a="annulla">Annulla</button></div>`:
+  `<h3>Partite in corso</h3>${Object.keys(st.sosp).map(k=>{const[d,b,m]=k.split('-'),o=st.sosp[k],q=BATTLES[b].m[m];return`<div class="sv"><span>${BATTLES[b].n}, ${q.n}<small>${DIFF[d].n}, ondata ${o.w+1} di ${q.w.length}, ${q.stop!==undefined?'passati '+o.through:'integrità '+Math.round(o.hp)+'%'}</small></span><button data-a="apri" data-k="${k}">Riprendi</button><button data-a="via" data-k="${k}" ${sicuro===k?'class="no"':''}>${sicuro===k?'Confermi?':'Elimina'}</button></div>`}).join('')}${part?'<div class="sv"><span>Pianificazione, Londra</span><button data-a="pian">Riprendi</button></div>':''}${part||Object.keys(st.sosp).length?'':'<p>Nessuna. Una missione si salva da sola dalla seconda ondata: se esci, la ritrovi qui.</p>'}
+  <h3>Copia di sicurezza</h3><p>Stelle, crediti e officina si salvano da soli in questo browser. Se cancelli i dati del sito si perdono: la copia li conserva in un file, utile anche per passare a un altro dispositivo.</p>${avviso?`<p><b>${avviso}</b></p>`:''}<div class="row"><button data-a="copia">Crea copia</button><button data-a="leggi">Ripristina da file</button></div>`}
+$('sv').onclick=()=>{sicuro=avviso='';arrivo=null;mode='salv';ui()};$('svb').onclick=()=>{mode='menu';ui();scene()};
+$('svl').onclick=e=>{const q=e.target.closest('button');if(!q)return;const a=q.dataset.a,k=q.dataset.k;avviso='';
+  if(a==='apri'){[st.df,st.b,st.m]=k.split('-').map(Number);save();return play(true)}
+  if(a==='pian')return location.href='pianificazione.html';
+  if(a==='via'){if(sicuro===k){delete st.sosp[k];sicuro='';save()}else sicuro=k}
+  if(a==='copia')return copia();if(a==='leggi')return $('file').click();if(a==='annulla')arrivo=null;
+  if(a==='si'){st=arrivo;arrivo=null;scrivi();avviso='Copia ripristinata.'}
+  ui()};
+async function copia(){const nome='contraerea-'+new Date().toISOString().slice(0,10)+'.json',o={...st,piano:{...st.piano}};delete o.piano.part;const f=new File([JSON.stringify({gioco:'contraerea',dati:o})],nome,{type:'application/json'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')scarica(f)}}else scarica(f)}
+const scarica=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+// Da un file si accettano solo i campi conosciuti, con i tipi giusti.
+function pulisci(j){if(!j||j.gioco!=='contraerea'||!j.dati||!j.dati.s||!Array.isArray(j.dati.up))return null;const o=j.dati,n=v=>Number.isFinite(v)&&v>=0?v:0,int=(v,m)=>Number.isInteger(v)&&v>=0&&v<=m?v:0,st5=v=>[0,1,2,3,4].map(i=>Array.isArray(v)&&v[i]?1:0);
+  const mappa=(x,f)=>Object.fromEntries(Object.entries(x||{}).filter(([k])=>/^[0-2]-[0-4]-[0-3]$/.test(k)).map(([k,v])=>[k,f(v,k)]).filter(q=>q[1]!==null));
+  return{b:int(o.b,4),m:int(o.m,3),df:int(o.df,2),snd:o.snd!==false,up:[0,1,2,3,4].map(i=>int(o.up[i],4)),cr:Math.floor(n(o.cr)),s:mappa(o.s,st5),rec:mappa(o.rec,n),
+    sosp:mappa(o.sosp,(v,k)=>{const[,b,m]=k.split('-');if(!v||!Number.isInteger(v.w)||v.w<1||v.w>=BATTLES[b].m[m].w.length)return null;const q={w:v.w,tot:n(v.tot)};for(const c of CAMPI)q[c]=n(v[c]);return q}),
+    piano:{guida:1,s:Object.fromEntries([0,1,2].filter(d=>o.piano&&o.piano.s&&o.piano.s[d]).map(d=>[d,st5(o.piano.s[d])]))}}}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;arrivo=null;try{if(f.size<2e6)arrivo=pulisci(JSON.parse(await f.text()))}catch(_){}avviso=arrivo?'':'Il file non è una copia di Contraerea.';ui()};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+function play(rip){audio();scene();S.reset();S.id=null;S.build(st.b,st.m);G=new Game(st.b,st.m,S.tg,st.up,st.df);const sp=rip===true&&sospesa();if(sp){for(const k of[...CAMPI,'tot'])G[k]=sp[k];G.wave=sp.w-1}aim=[0,.3];feed=[];endT=0;fireMg=false;zoom(false);drags.clear();mode='play';ui();$('hint').hidden=used>2;const m=G.m;say(m.n,m.stop!==undefined?'Lasciane passare al massimo '+m.stop:m.prox?'Spoletta di prossimità attiva':'Proteggi l’obiettivo',2600)}
+function finish(){mode='end';$('msg').textContent='';const s=G.stars(),k=kS(st.df,st.b,st.m),o=stars(st.df,st.b,st.m),gain=Math.floor(G.score/10*G.df.cr);st.s[k]=o.map((x,i)=>x||s[i]?1:0);const rec=G.score>(st.rec[k]||0);if(rec)st.rec[k]=G.score;st.cr+=gain;delete st.sosp[k];save();
   const q=G.m.stop!==undefined;$('et').textContent=G.over>0?'Missione compiuta':q?'Il ponte aereo ha retto':'Difese travolte';$('es').textContent='★'.repeat(nS(s))+'☆'.repeat(5-nS(s));
   $('ep').textContent=`${DIFF[st.df].n}. ${G.score} punti${rec?', nuovo record':''}, ${gain} crediti. Abbattuti ${G.down}, messi in fuga ${G.fled}, su ${G.tot}.`;
-  $('rs').innerHTML=[q?'Fermane abbastanza':'Resisti a tutte le ondate',q?`Passati al massimo ${Math.floor(G.m.stop*2/3)} (ora ${G.through})`:`Integrità almeno 50% (ora ${Math.round(G.hp)}%)`,q?`Passati al massimo ${Math.floor(G.m.stop/3)}`:'Integrità almeno 75%',`Neutralizza il 60% degli attaccanti (ora ${Math.round((G.down+G.fled)/Math.max(1,G.tot)*100)}%)`,'Neutralizza l’85% degli attaccanti'].map((x,i)=>`<li class="${s[i]?'on':''}">${s[i]?'★':'☆'} ${x}</li>`).join('');$('again').textContent='Riprova';ui()}
-const pause=()=>{if(mode!=='play')return;mode='pause';fireMg=false;drags.clear();$('et').textContent='In pausa';$('es').textContent='';$('ep').textContent=G.m.n;$('rs').innerHTML='';$('again').textContent='Riprendi';ui()};
+  $('rs').innerHTML=[q?'Fermane abbastanza':'Resisti a tutte le ondate',q?`Passati al massimo ${Math.floor(G.m.stop*2/3)} (ora ${G.through})`:`Integrità almeno 50% (ora ${Math.round(G.hp)}%)`,q?`Passati al massimo ${Math.floor(G.m.stop/3)}`:'Integrità almeno 75%',`Neutralizza il 60% degli attaccanti (ora ${Math.round((G.down+G.fled)/Math.max(1,G.tot)*100)}%)`,'Neutralizza l’85% degli attaccanti'].map((x,i)=>`<li class="${s[i]?'on':''}">${s[i]?'★':'☆'} ${x}</li>`).join('');$('again').textContent='Riprova';$('home').textContent='Missioni';ui()}
+const pause=()=>{if(mode!=='play')return;mode='pause';fireMg=false;drags.clear();$('et').textContent='In pausa';$('es').textContent='';$('ep').textContent=G.m.n+(G.wave>0?`. Se esci, riprendi dall’inizio dell’ondata ${G.wave+1}.`:'. Il salvataggio parte dalla seconda ondata: se esci ora, la missione ricomincia.');$('home').textContent=G.wave>0?'Salva ed esci':'Esci';$('rs').innerHTML='';$('again').textContent='Riprendi';ui()};
 $('pause').onclick=pause;document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(dr)dr.g.gain.value=0}});
-$('go').onclick=play;$('again').onclick=()=>{if(mode==='pause'){mode='play';ui()}else play()};
+$('go').onclick=()=>play(!!sospesa());$('capo').onclick=()=>play();$('again').onclick=()=>{if(mode==='pause'){mode='play';ui()}else play()};
 $('home').onclick=()=>{zoom(false);G=null;S.reset();mode='menu';aim=[0,.3];$('msg').textContent='';ui();scene()};
 $('bat').onclick=e=>{const b=e.target.closest('button');if(b){st.b=+b.dataset.i;st.m=0;save();ui();scene()}};
 $('mis').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){st.m=+b.dataset.i;save();ui();scene()}};
@@ -155,7 +185,7 @@ function event(e){const p=e.p;
   if(e.e==='bomb'){const[x,,z]=e.pos,w=(S.k==='pearl'||S.k==='malta')&&Math.random()<.6;S.boom(x,4,z,e.k===0?9:15,1);if(w||e.k===2)S.splash(x,z,e.k===0?16:26);else if(Math.random()<.35)S.fire(x,z,.7);far(e.pos,.6,380,1);S.shake=Math.max(S.shake,1.2)}
   if(e.e==='mg'){S.puff(...toW(p,[0,0,p.t.len*.5]),{r:2,gr:0,l:.06,c:[8,5,2],e:1,a:.9});const[x,,z]=e.to;S.puff(x,2,z,{vy:9,r:1.6,gr:3,l:.7,c:[.4,.36,.3],a:.6});far(p.pos,.1,1800,.07)}
   if(e.e==='jam'){say('Canne surriscaldate','',1000)}
-  if(e.e==='wave')say('Ondata '+(G.wave+1)+' di '+G.m.w.length,[...new Set(G.m.w[G.wave].map(q=>T[q[0]].n))].join(', '),1900);
+  if(e.e==='wave'){sospendi();say('Ondata '+(G.wave+1)+' di '+G.m.w.length,[...new Set(G.m.w[G.wave].map(q=>T[q[0]].n))].join(', '),1900)}
   if(e.e==='clear')say('Ondata respinta','',1700);if(e.e==='pass')note(p.t.n+' è passato');if(e.e==='fled')note(p.t.n+' in fuga')}
 /* ---------- mirino e indicatori ---------- */
 const v3=new THREE.Vector3(),proj=q=>{v3.set(...q).applyMatrix4(S.cam.matrixWorldInverse);const b=v3.z>-1;v3.applyMatrix4(S.cam.projectionMatrix);return[(v3.x*.5+.5)*W,(-v3.y*.5+.5)*H,b]};
