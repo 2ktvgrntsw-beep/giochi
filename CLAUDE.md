@@ -23,12 +23,13 @@
 ## Reggi il serbatoio
 - Si gioca in orizzontale (su iPhone comandi a destra); in verticale deve comunque restare usabile.
 - Tutto in `index.html`; il solutore sta tra `/*CORE*/` e `/*END*/`.
-- Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`. Ogni stella deve avere una struttura che la dimostra.
+- Dopo ogni modifica a materiali o livelli: `node reggi-il-serbatoio/test/bilanciamento.js`. Ogni stella e ogni strada (economica, leggera, essenziale) deve avere una struttura che la dimostra, e le strade economica e leggera devono restare diverse.
 - Dopo ogni modifica al solutore o ai materiali anche: `node reggi-il-serbatoio/test/fisica.js` (sforzi contro un solutore statico indipendente, simmetria).
 - Campi dei livelli: `ganci` (ancoraggi sopra il suolo), `rocce` (pareti piene), `varco` (rettangolo da lasciare libero), `osc`/`per` (quota di peso che va da un lato all’altro). Il solutore ignora varco e rocce: li fa rispettare `ostacolo()` quando si posa l’asta.
 - Livelli con `linea` (binario, muro, tetto): il giocatore la copre con aste rigide, `carico()` dà le forze anche tra i nodi e nasce la flessione (`F` in `MAT`); vale solo lì. `vieta` zone chiuse, `casa` chi si protegge. I cinque materiali valgono in tutti i livelli.
 - Salvataggi `v:2`: quelli senza versione perdono stelle e primati (budget rifatti) ma tengono le strutture; vale anche per le copie su file.
 - In `draw` tutto ciò che non è asta sta in `fondo()` e va disegnato prima delle aste. La scheda materiali (`schede`) legge i valori da `MAT`; i consigli sono in `USO`.
+- Terza stella (“ingegnosa”): 100% e almeno uno tra `save` (€), `kg`, `na` (numero di aste), vedi `traguardi()`; quelli centrati restano in `tr`. Lunghezza massima per materiale: `lm` in `MAT`. Solo l’acciaio si snerva (`y`, allungamento a rottura; `e.pl` deformazione permanente), gli altri sono fragili.
 - I livelli nuovi vanno in coda a `LEVELS`: i salvataggi li riconoscono per posizione.
 
 ## Un colpo
