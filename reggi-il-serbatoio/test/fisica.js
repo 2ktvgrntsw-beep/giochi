@@ -2,7 +2,7 @@
 // 2) struttura e carico simmetrici devono dare sforzi simmetrici fino alla rottura, salvo instabilità vera
 //    (rigidezza tangente non definita positiva: riquadri aperti, cavi allentati).
 const s=require('fs').readFileSync(__dirname+'/../index.html','utf8');const core=s.split('/*CORE*/')[1].split('/*END*/')[0];
-(0,eval)("{"+core+';globalThis.A={makeSim,step,cost,LEVELS,DT,MAT,G,ancora}}');const{makeSim,step,LEVELS,MAT,G,ancora}=A;
+(0,eval)("{"+core+';globalThis.A={makeSim,step,cost,LEVELS,DT,MAT,G,ancora,carico,LAM}}');const{makeSim,step,LEVELS,MAT,G,ancora,carico,LAM}=A;
 let sd=1;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
 const mir=q=>[10-q[0],q[1],10-q[2],q[3],q[4]],key=q=>{const a=q[0]+','+q[1],b=q[2]+','+q[3];return a<b?a+'|'+b:b+'|'+a};
 function rnd(l){const top=l.goal[0][1],bs=new Map();const nd=[l.goal[0]];for(let i=0;i<5;i++)nd.push([1+Math.floor(R()*5),1+Math.floor(R()*top)]);l.found.filter(x=>x<=5).forEach(x=>nd.push([x,0]));(l.ganci||[]).filter(g=>g[0]<=5).forEach(g=>nd.push(g));
@@ -21,11 +21,23 @@ function neg(sim){const n=sim.n,ix=new Map();let c=0;n.forEach((a,i)=>{if(!a.fix
  for(const e of sim.b){const A=n[e.i],B=n[e.j],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),u=[dx/L,dy/L],f=e.k*(L-e.L);if(e.mt==='cavo'&&f<=0)continue;for(let p=0;p<2;p++)for(let q=0;q<2;q++){const k=e.k*u[p]*u[q]+f/L*((p===q)-u[p]*u[q]);add(e.i,p,e.i,q,k);add(e.j,p,e.j,q,k);add(e.i,p,e.j,q,-k);add(e.j,p,e.i,q,-k)}}
  let r=0;for(let i=0;i<c;i++){if(M[i][i]<0)r++;if(Math.abs(M[i][i])<1e-12)return r+1;for(let j=i+1;j<c;j++){const f=M[j][i]/M[i][i];if(f)for(let k=i;k<c;k++)M[j][k]-=f*M[i][k]}}return r}
 let errori=0;
-for(const li of process.argv[2]?process.argv[2].split(',').map(Number):[0,3,8]){const l=LEVELS[li],es=[];let valide=0,asim=0,labili=0;
+for(const li of process.argv[2]?process.argv[2].split(',').map(Number):[0,3,8]){const l={...LEVELS[li],osc:0},es=[];let valide=0,asim=0,labili=0;if(l.P>200)l.T*=3; // carico forte in poco tempo: con l'inerzia non sarebbe un confronto statico
+
  for(let t=0;t<1500;t++){const bars=rnd(l),s=makeSim(l,bars),kk=s.b.map(e=>e.src<0?null:key(bars[e.src])),mm=s.b.map((e,i)=>e.src<0?i:kk.indexOf(key(mir(bars[e.src]))));let fatto=0,inst=0,c=0;
-  while(!s.over&&!s.first&&s.t<40){step(s);if(!inst&&++c%30===0&&s.p>.01&&neg(s))inst=1;
+  while(!s.over&&!s.first&&s.t<l.T*4){step(s);if(!inst&&++c%30===0&&s.p>.01&&neg(s))inst=1;
    if(!fatto&&s.p>=.4){fatto=1;const X=inst?null:newton(s,l.P*s.p,s.n.map(a=>[a.x,a.y]));if(X)for(const e of s.b)if(e.mt!=='base'){const m=MAT[e.mt],F=e.F||0,cap=F>=0?m.T:Math.min(m.C,m.B/(e.L*e.L));es.push(Math.abs(e.s-F)/cap)}}}
   if(!fatto)continue;const d=Math.max(...s.b.map((e,i)=>Math.abs(e.mx-s.b[mm[i]].mx)))>.05;if(inst){labili++;continue}valide++;if(d)asim++}
  es.sort((a,b)=>a-b);const med=es[es.length>>1]*100,p99=es[Math.floor(es.length*.99)]*100,ok=valide>20&&med<.5&&p99<5&&!asim;if(!ok)errori++;
  console.log(`${ok?'ok    ':'ERRORE'} ${l.n}: ${valide} strutture simmetriche stabili, ${asim} con sforzi asimmetrici (escluse ${labili} instabili); ${es.length} sforzi confrontati con la statica: scarto mediano ${med.toFixed(3)}%, 99° percentile ${p99.toFixed(2)}% della portata`)}
+
+// 3) flessione: momento massimo e reazioni delle aste di linea contro l'integrazione numerica del carico su trave appoggiata
+{let max=0,maxR=0,n=0;for(const l of LEVELS.filter(l=>l.linea)){const L=LAM(l),[a,b,c,d]=l.linea,ux=(c-a)/L,uy=(d-b)/L;
+ for(const passo of[1,2])for(let k=0;k<80;k++){const bs=[];for(let s=0;s<L;s+=passo)bs.push([a+ux*s,b+uy*s,a+ux*(s+passo),b+uy*(s+passo),'acciaio']);
+  const s=makeSim({...l,A:0},bs);s.t=2;s.tt=l.T*(.02+k/80);const tt=s.tt+A.DT,o=carico(l,tt);s.b.forEach(e=>e.c=0);const m0=s.n.map(q=>[q.x,q.y]);step(s);
+  // totale: le forze ai nodi devono fare la risultante del carico
+  let F=0;s.n.forEach((q,i)=>{F+=o.q?q.fx:-(q.fy+q.m*G)});let R=o.pt.filter(p=>p[0]>=0&&p[0]<L).reduce((t,p)=>t+p[1],0);if(o.q)for(let i=0;i<4000;i++)R+=o.q((i+.5)*L/4000)*L/4000;maxR=Math.max(maxR,Math.abs(F-R)/(1+Math.abs(R)));
+  for(const e of s.li){const s0=Math.min(...e.li),Q=[];for(const p of o.pt)if(p[0]>=s0&&p[0]<s0+e.L)Q.push([p[0]-s0,p[1]]);if(o.q)for(let i=0;i<400;i++){const x=(i+.5)*e.L/400;Q.push([x,o.q(s0+x)*e.L/400])}
+   const RA=Q.reduce((t,q)=>t+q[1]*(1-q[0]/e.L),0);let M=0;for(let i=1;i<200;i++){const x=i*e.L/200;M=Math.max(M,RA*x-Q.reduce((t,q)=>t+(q[0]<x?q[1]*(x-q[0]):0),0))}n++;if(M>.5)max=Math.max(max,Math.abs(M-e.mf)/M)}}}
+ const ok=max<.03&&maxR<.01;if(!ok)errori++;console.log(`${ok?'ok    ':'ERRORE'} flessione: ${n} aste, scarto massimo sul momento ${(max*100).toFixed(1)}%, sulla risultante ${(maxR*100).toFixed(2)}%`)}
+// Nota: con meno di poche strutture valide il livello è segnato ERRORE per campione insufficiente, anche se gli scarti sono piccoli
 if(errori)process.exitCode=1

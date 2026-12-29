@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Reggi il serbatoio</title>
-<meta name="claude:search" content="Gioco di costruzione strutturale per telefono: si disegnano aste di legno, acciaio e cavi con il dito per sostenere un serbatoio, poi si avvia un collaudo con carico, vento o terremoto crescente fino al crollo. Sedici livelli illustrati, budget limitato, stelle e aste colorate secondo lo sforzo. Genere puzzle di fisica, bridge builder, truss simulator.">
+<meta name="claude:search" content="Gioco di costruzione strutturale per telefono: si disegnano aste di legno, acciaio e cavi con il dito per sostenere un serbatoio, poi si avvia un collaudo con carico, vento o terremoto crescente fino al crollo. Ventisette livelli illustrati, budget limitato, stelle e aste colorate secondo lo sforzo. Genere puzzle di fisica, bridge builder, truss simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
@@ -36,6 +36,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #lista .st{color:#a8672f}
 #arch{background:var(--key);padding:4px 10px;font-size:15px;font-weight:700;flex:none}header{gap:8px}header h1{flex:1}
 #archivio{position:absolute;inset:0;z-index:2;background:var(--panel);padding:10px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
+#schede{position:absolute;inset:0;z-index:2;background:var(--panel);padding:10px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));overflow-y:auto}#schede h2{font-size:20px;line-height:1.1;margin:0}#schede p{margin:3px 0 8px;font-size:14px;line-height:1.25;font-weight:500}
+.sch{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px 18px}.sch section{border-top:1px solid #d9ccb0;padding-top:6px}.sch h3{font-size:16px;line-height:1.1;margin:0 0 3px}.sch h3 i{display:inline-block;width:22px;height:8px;border-radius:3px;margin-right:6px;box-shadow:0 0 0 1px #0003}.sch h3 small{font-weight:500;font-size:13px}
+.sch dl{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;margin:0;font-size:13px;line-height:1.2;align-items:center;font-weight:500}.sch dd{margin:0;height:7px;background:#e4d8be;border-radius:3px;overflow:hidden}.sch dd i{display:block;height:100%}.sch b{font-variant-numeric:tabular-nums;text-align:right}
+#sel{display:block;width:100%;text-align:left;background:none;padding:0;min-height:0;font-weight:500}#sel u{white-space:nowrap}
 #archivio h2{font-size:20px;line-height:1.1;margin:0 0 6px}#archivio h2+p,#archivio .vuoto{margin:0 0 8px;font-size:15px;font-weight:500}#archivio h2:not(:first-child){margin-top:14px}
 #archivio button{background:#eadfc8;padding:0 14px}#archivio button.go{background:var(--key);font-weight:700}#archivio button.no{background:var(--red);color:#fff}
 .slot{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid #d9ccb0;max-width:620px}.slot svg{width:74px;height:52px;flex:none;background:#8fd0e0;border-radius:6px}.slot span{flex:1;line-height:1.2}.slot small{display:block;font-size:14px;font-weight:500}
@@ -45,7 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 <header><h1>Reggi il serbatoio</h1><button id="lv" aria-haspopup="true" aria-expanded="false" aria-controls="lista"></button><button id="arch" aria-haspopup="true" aria-expanded="false" aria-controls="archivio">Salva</button></header>
 <main><canvas id="c" aria-label="Area di costruzione: trascina tra i punti per creare aste, tocca un’asta per selezionarla"></canvas>
 <div id="info"><div><span id="il">Budget rimasto</span><b id="iv"></b></div><div><span id="rl">Obiettivo</span><b id="rv"></b></div></div>
-<div id="toast" role="status"></div><nav id="lista" aria-label="Livelli" hidden></nav><section id="archivio" aria-label="Salvataggi" hidden></section><input id="file" type="file" accept=".json,application/json" hidden></main>
+<div id="toast" role="status"></div><nav id="lista" aria-label="Livelli" hidden></nav><section id="archivio" aria-label="Salvataggi" hidden></section><section id="schede" aria-label="Materiali" hidden></section><input id="file" type="file" accept=".json,application/json" hidden></main>
 <style>
 footer{background:var(--panel);padding:8px 16px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 footer>div{max-width:560px;margin:auto}
@@ -59,6 +63,7 @@ footer>div{max-width:560px;margin:auto}
 .row{display:flex;gap:8px;margin-top:8px}
 .row button{background:#eadfc8;padding:0 14px}
 .row .go{background:var(--key);flex:1;font-size:18px;font-weight:700}
+#mats.piu{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
 #res h2{font-size:26px;line-height:1.05;margin:0}
 #res p{margin:6px 0 0;font-size:15px;font-weight:500;user-select:text;-webkit-user-select:text}
 #res ul{list-style:none;margin:6px 0 0;padding:0;font-size:15px}
@@ -77,7 +82,7 @@ footer>div{max-width:560px;margin:auto}
  footer{grid-area:2/2;display:flex;padding:8px 12px;padding-right:max(12px,env(safe-area-inset-right,0px));padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
  footer>div{flex:1;max-width:none;margin:0;display:flex;flex-direction:column}
  #sel{min-height:35px}
- #mats{grid-template-columns:1fr 1fr;gap:6px}#mats button{padding:4px}#mats i{margin-bottom:3px}
+ #mats{grid-template-columns:1fr 1fr;gap:6px}#mats button{padding:4px}#mats i{margin-bottom:3px}#mats.piu{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#mats.piu button{font-size:14px;padding:4px 1px}
  #build{overflow-y:auto}#build .row{flex-wrap:wrap;gap:6px;margin-top:6px}#build .row button{flex:1}#build .row .go{flex:1 0 100%}
  #rt2{flex:1;overflow-y:auto;min-height:0}
  #res h2{font-size:21px}#res p,#res ul{font-size:14px}
@@ -90,41 +95,72 @@ footer>div{max-width:560px;margin:auto}
 [hidden]{display:none!important}
 </style>
 <footer>
-<div id="build"><p id="sel" aria-live="polite"></p><div id="mats"></div><div class="row"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="esito" aria-label="Rivedi l’esito dell’ultimo collaudo">Ultimo esito</button><button id="go" class="go">Collauda</button></div></div>
+<div id="build"><button id="sel" aria-live="polite" aria-haspopup="true" aria-expanded="false" aria-controls="schede"></button><div id="mats"></div><div class="row"><button id="undo">Annulla</button><button id="clear">Svuota</button><button id="esito" aria-label="Rivedi l’esito dell’ultimo collaudo">Ultimo esito</button><button id="go" class="go">Collauda</button></div></div>
 <div id="run" hidden><div class="row" style="margin-top:0"><button id="stop" class="go"></button></div><div class="row" id="vel" role="group" aria-label="Velocità del collaudo"><button data-v="1">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div></div>
-<div id="res" hidden><div id="rt2"><h2 id="rt"></h2><div id="rr"></div><p id="rp"></p><ul id="rs"></ul><p id="leg"><span><i style="background:#1f6fc4"></i>trazione</span> <span><i style="background:#d43d2a"></i>compressione</span>. Tocca un’asta per il suo sforzo massimo.</p></div><div class="row"><button id="edit" class="go">Modifica struttura</button><button id="slow">Rivedi il crollo</button><button id="next">Prossimo livello</button></div></div>
+<div id="res" hidden><div id="rt2"><h2 id="rt"></h2><div id="rr"></div><p id="rp"></p><ul id="rs"></ul><p id="leg"><span><i style="background:#1f6fc4"></i>trazione</span> <span><i style="background:#d43d2a"></i>compressione</span> <span><i style="background:#e39a1c"></i>flessione</span>. Tocca un’asta per il suo sforzo massimo.</p></div><div class="row"><button id="edit" class="go">Modifica struttura</button><button id="slow">Rivedi il crollo</button><button id="next">Prossimo livello</button></div></div>
 </footer>
 <script>
 /*CORE*/
-// Unità: m, t, kN, s. Rigidezze volutamente "da gioco", non da materiale reale.
+// Unità: m, t, kN, s. Portate e rigidezze in scala "da gioco"; i rapporti seguono i materiali veri
+// (legno strutturale C24: trazione 14,5, compressione 21 MPa; i nodi del legno contano più in trazione).
+// Peso proprio e inerzia della struttura sono compresi: metà di ogni asta su ciascun nodo. T, C portate kN; B/L² carico critico; m t/m;
+// F momento resistente (kN·m), usato solo dove un carico cade tra i due nodi: binario, muro, tetto.
 const G=9.81,DT=1/1200,LMAX=4;
 const MAT={
-  legno:  {n:'Legno',  cost:10,EA:2600,T:80, C:70, B:220,m:.03,col:'#a8672f',w:.2},
-  acciaio:{n:'Acciaio',cost:30,EA:8000,T:170,C:160,B:520,m:.08,col:'#5b6b7d',w:.17},
-  cavo:   {n:'Cavo',   cost:8, EA:3200,T:110,C:0,  B:0,  m:.01,col:'#2c2c34',w:.07},
-  base:   {n:'Piattaforma',cost:0,EA:20000,T:1e9,C:1e9,B:1e9,m:.1,col:'#23303f',w:.22}};
+  legno:  {n:'Legno',  cost:10,EA:2600,T:55, C:80, B:220,F:12,m:.03,col:'#a8672f',w:.2},
+  acciaio:{n:'Acciaio',cost:30,EA:8000,T:170,C:160,B:520,F:28,m:.08,col:'#5b6b7d',w:.17},
+  cavo:   {n:'Cavo',   cost:8, EA:3200,T:110,C:0,  B:0,  F:0, m:.01,col:'#2c2c34',w:.07},
+  // solo nei livelli che li elencano in mat
+  cemento:{n:'Cemento armato',b:'Cemento',cost:14,EA:9000,T:20,C:260,B:1500,F:30,m:.22,col:'#c9c3b4',w:.27},
+  carbonio:{n:'Carbonio',cost:40,EA:9000,T:250,C:140,B:650,F:34,m:.015,col:'#1f8a86',w:.13},
+  base:   {n:'Piattaforma',cost:0,EA:20000,T:1e9,C:1e9,B:1e9,F:1e9,m:.1,col:'#23303f',w:.22}};
 const LEVELS=[
- {k:'carico',n:'Peso',goal:[[4,3],[6,3]],found:[1,2,8,9],gap:[2,8],top:6,budget:650,save:460,M:2,T:10,P:150,obj:'150 kN',pal:0,tip:'Il peso cresce: scaricalo sui due bordi'},
- {k:'vento',n:'Vento',goal:[[4,8],[6,8]],found:[3,4,5,6,7],top:9,budget:1000,save:620,M:3,T:12,V:140,q:3.5,tank:16,obj:'140 km/h',pal:1,tip:'Il vento spinge di lato e cresce'},
- {k:'sisma',n:'Sisma',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:750,save:500,M:6,T:14,A:.5,obj:'0,50 g',pal:2,tip:'Il terreno oscilla a frequenza variabile'},
- {k:'carico',n:'Ponte',goal:[[4,2],[6,2]],found:[0,1,9,10],gap:[1,9],top:6,budget:850,save:640,M:2,T:10,P:80,obj:'80 kN',pal:0,tip:'Nessun appoggio al centro: porta il peso ai due bordi'},
- {k:'carico',n:'Pompa',goal:[[4,4],[6,4]],found:[2,3,4],top:7,budget:850,save:550,M:1,T:10,P:45,ecc:.75,obj:'45 kN',pal:1,tip:'La pompa sposta tre quarti del peso a destra, oltre le fondazioni'},
- {k:'carico',n:'Sbalzo',goal:[[5,3],[7,3]],found:[0,1,2,3],gap:[3,11],top:7,budget:850,save:620,M:1,T:10,P:35,obj:'35 kN',pal:0,tip:'Fondazioni solo a sinistra: sopra si tira, sotto si spinge'},
- {k:'vento',n:'Tempesta',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:900,save:620,M:3,T:12,V:100,q:2.1,tank:9,P:70,obj:'100 km/h + 70 kN',pal:1,tip:'Vento e peso crescono insieme'},
- {k:'sisma',n:'Zoppo',goal:[[4,7],[6,7]],found:[2,3,6],top:9,budget:950,save:680,M:5,T:14,A:.42,obj:'0,42 g',pal:2,tip:'Terremoto con appoggi asimmetrici: un lato lavora più dell’altro'},
+ {k:'carico',n:'Peso',goal:[[4,3],[6,3]],found:[1,2,8,9],gap:[2,8],top:6,budget:740,save:490,M:2,T:10,P:150,obj:'150 kN',pal:0,tip:'Il peso cresce: scaricalo sui due bordi'},
+ {k:'vento',n:'Vento',goal:[[4,8],[6,8]],found:[3,4,5,6,7],top:9,budget:890,save:610,M:3,T:12,V:140,q:3.5,tank:16,obj:'140 km/h',pal:1,tip:'Il vento spinge di lato e cresce'},
+ {k:'sisma',n:'Sisma',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:630,save:490,M:6,T:14,A:.5,obj:'0,50 g',pal:2,tip:'Il terreno oscilla a frequenza variabile'},
+ {k:'carico',n:'Ponte',goal:[[4,2],[6,2]],found:[0,1,9,10],gap:[1,9],top:6,budget:750,save:650,M:2,T:10,P:80,obj:'80 kN',pal:0,tip:'Nessun appoggio al centro: porta il peso ai due bordi'},
+ {k:'carico',n:'Pompa',goal:[[4,4],[6,4]],found:[2,3,4],top:7,budget:640,save:350,M:1,T:10,P:45,ecc:.75,obj:'45 kN',pal:1,tip:'La pompa sposta tre quarti del peso a destra, oltre le fondazioni'},
+ {k:'carico',n:'Sbalzo',goal:[[5,3],[7,3]],found:[0,1,2,3],gap:[3,11],top:7,budget:550,save:450,M:1,T:10,P:35,obj:'35 kN',pal:0,tip:'Fondazioni solo a sinistra: sopra si tira, sotto si spinge'},
+ {k:'vento',n:'Tempesta',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:790,save:690,M:3,T:12,V:100,q:2.1,tank:9,P:70,obj:'100 km/h + 70 kN',pal:1,tip:'Vento e peso crescono insieme'},
+ {k:'sisma',n:'Zoppo',goal:[[4,7],[6,7]],found:[2,3,6],top:9,budget:820,save:720,M:5,T:14,A:.42,obj:'0,42 g',pal:2,tip:'Terremoto con appoggi asimmetrici: un lato lavora più dell’altro'},
  // ganci: ancoraggi sopra il suolo. rocce: [x0,x1,quota], piene. varco: [x0,y0,x1,y1] da lasciare libero. osc: quota di peso che va da un lato all’altro, giro in per secondi
- {k:'carico',n:'Appeso',goal:[[4,2],[6,2]],found:[],ganci:[[1,5],[1,7],[9,5],[9,7]],rocce:[[-9,1,7],[9,19,7]],gap:[1,9],top:7,budget:560,save:320,M:2,T:10,P:230,obj:'230 kN',pal:3,tip:'Niente terra sotto: appendilo alle pareti'},
- {k:'carico',n:'Varco',goal:[[4,5],[6,5]],found:[1,2,8,9],varco:[3,0,7,4],top:7,budget:1300,save:950,M:2,T:10,P:70,obj:'70 kN',pal:0,tip:'Sotto passa il treno: lascia libero il varco'},
- {k:'carico',n:'Mensola',goal:[[4,4],[6,4]],found:[],ganci:[[1,1],[1,4],[1,7]],rocce:[[-9,1,7]],gap:[1,19],top:8,budget:850,save:460,M:1,T:10,P:110,obj:'110 kN',pal:3,tip:'Una sola parete: tira in alto e punta in basso'},
- {k:'vento',n:'Isola',goal:[[4,6],[6,6]],found:[4,5,6],top:8,budget:560,save:420,M:3,T:12,V:150,q:4,tank:15,obj:'150 km/h',pal:1,tip:'Base stretta e vento: le gambe esterne si strappano o si piegano'},
- {k:'carico',n:'Altalena',goal:[[4,5],[6,5]],found:[3,4,5,6,7],top:7,budget:750,save:560,M:1,T:12,P:60,osc:.9,per:2.4,obj:'60 kN mobili',pal:2,tip:'Il peso corre da un lato all’altro: ogni lato deve reggerlo quasi tutto'},
- {k:'sisma',n:'Pendolo',goal:[[4,4],[6,4]],found:[],ganci:[[1,3],[1,7],[9,3],[9,7]],rocce:[[-9,1,7],[9,19,7]],gap:[1,9],top:8,budget:520,save:300,M:5,T:14,A:.4,P:60,obj:'60 kN + 0,40 g',pal:3,tip:'Appeso durante un terremoto: i cavi si allentano, serve chi tenga nei due versi'},
- {k:'vento',n:'Burrasca',goal:[[5,4],[7,4]],found:[0,1,2,3],gap:[3,11],top:7,budget:950,save:620,M:1,T:12,V:120,q:2.8,tank:10,P:35,obj:'120 km/h + 35 kN',pal:1,tip:'Uno sbalzo sul vuoto, con il vento che lo spinge fuori'},
- {k:'sisma',n:'Stazione',goal:[[4,6],[6,6]],found:[1,2,8],varco:[3,0,7,4],top:8,budget:780,save:500,M:3,T:14,A:.25,P:30,obj:'30 kN + 0,25 g',pal:2,tip:'Varco libero, un appoggio in meno a destra e il terreno che trema'}];
+ {k:'carico',n:'Appeso',goal:[[4,2],[6,2]],found:[],ganci:[[1,5],[1,7],[9,5],[9,7]],rocce:[[-9,1,7],[9,19,7]],gap:[1,9],top:7,budget:520,save:300,M:2,T:10,P:230,obj:'230 kN',pal:3,tip:'Niente terra sotto: appendilo alle pareti'},
+ {k:'carico',n:'Varco',goal:[[4,5],[6,5]],found:[1,2,8,9],varco:[3,0,7,4],top:7,budget:1160,save:960,M:2,T:10,P:70,obj:'70 kN',pal:0,tip:'Sotto passa il treno: lascia libero il varco'},
+ {k:'carico',n:'Mensola',goal:[[4,4],[6,4]],found:[],ganci:[[1,1],[1,4],[1,7]],rocce:[[-9,1,7]],gap:[1,19],top:8,budget:580,save:390,M:1,T:10,P:110,obj:'110 kN',pal:3,tip:'Una sola parete: tira in alto e punta in basso'},
+ {k:'vento',n:'Isola',goal:[[4,6],[6,6]],found:[4,5,6],top:8,budget:490,save:390,M:3,T:12,V:150,q:4,tank:15,obj:'150 km/h',pal:1,tip:'Base stretta e vento: le gambe esterne si strappano o si piegano'},
+ {k:'carico',n:'Altalena',goal:[[4,5],[6,5]],found:[3,4,5,6,7],top:7,budget:660,save:550,M:1,T:12,P:60,osc:.9,per:2.4,obj:'60 kN mobili',pal:2,tip:'Il peso corre da un lato all’altro: ogni lato deve reggerlo quasi tutto'},
+ {k:'sisma',n:'Pendolo',goal:[[4,4],[6,4]],found:[],ganci:[[1,3],[1,7],[9,3],[9,7]],rocce:[[-9,1,7],[9,19,7]],gap:[1,9],top:8,budget:340,save:220,M:5,T:14,A:.4,P:60,obj:'60 kN + 0,40 g',pal:3,tip:'Appeso durante un terremoto: i cavi si allentano, serve chi tenga nei due versi'},
+ {k:'vento',n:'Burrasca',goal:[[5,4],[7,4]],found:[0,1,2,3],gap:[3,11],top:7,budget:910,save:610,M:1,T:12,V:120,q:2.8,tank:10,P:35,obj:'120 km/h + 35 kN',pal:1,tip:'Uno sbalzo sul vuoto, con il vento che lo spinge fuori'},
+ {k:'sisma',n:'Stazione',goal:[[4,6],[6,6]],found:[1,2,8],varco:[3,0,7,4],top:8,budget:690,save:460,M:3,T:14,A:.25,P:30,obj:'30 kN + 0,25 g',pal:2,tip:'Varco libero, un appoggio in meno a destra e il terreno che trema'},
+ {k:'carico',n:'Pilastri',mat:['cemento'],goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:510,save:410,M:2,T:10,P:300,obj:'300 kN',pal:2,tip:'Cemento armato: fortissimo se lo schiacci, si spezza se lo tiri'},
+ {k:'carico',n:'Arco',mat:['cemento'],goal:[[4,4],[6,4]],found:[0,1,9,10],gap:[1,9],top:7,budget:590,save:480,M:2,T:10,P:260,obj:'260 kN',pal:0,tip:'Un arco lavora tutto in compressione, ma il cemento pesa: conta anche quello'},
+ {k:'carico',n:'Slancio',mat:['carbonio'],goal:[[6,4],[8,4]],found:[],ganci:[[1,1],[1,4],[1,7]],rocce:[[-9,1,7]],gap:[1,19],top:8,budget:1040,save:570,M:1,T:10,P:90,obj:'90 kN',pal:3,tip:'Sbalzo di 7 metri: il carbonio è leggero e tira molto, ma costa'},
+ {k:'vento',n:'Antenna',mat:['carbonio'],goal:[[4,9],[6,9]],found:[3,4,5,6,7],top:10,budget:760,save:510,M:1,T:12,V:110,q:2.1,tank:8,obj:'110 km/h',pal:1,tip:'Nove metri nel vento: ogni asta esposta ne raccoglie altro'},
+ {k:'sisma',n:'Massa',mat:['cemento','carbonio'],goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:830,save:390,M:4,T:14,A:.25,P:80,obj:'80 kN + 0,25 g',pal:2,tip:'Il terremoto spinge in proporzione alla massa: il cemento costa poco ma pesa'},
+ {k:'carico',n:'Valico',mat:['cemento','carbonio'],goal:[[4,5],[6,5]],found:[0,1,9,10],varco:[2,0,8,3],top:8,budget:580,save:480,M:2,T:12,P:80,osc:.9,per:2.4,obj:'80 kN mobili',pal:0,tip:'Varco largo e peso che corre: arco, travatura o tutti e due?'},
+ // linea: tratto da coprire con aste rigide (binario, muro, tetto); il carico ci cade sopra anche tra i nodi. T: secondi per arrivare al 100%, a corse del 25%. vieta: zone dove non si costruisce. casa: chi si protegge
+ {k:'treno',n:'Ferrovia',mat:['cemento'],goal:[],linea:[1,4,9,4],nl:'binario',found:[],ganci:[[1,1],[1,4],[9,1],[9,4]],rocce:[[-9,1,4],[9,19,4]],gap:[1,9],top:8,budget:590,save:490,T:12,P:22,un:'kN per asse',obj:'22 kN per asse',pal:3,tip:'Copri il binario tratteggiato: a ogni passaggio il treno pesa di più'},
+ {k:'valanga',n:'Valanga',mat:['cemento'],goal:[],linea:[4,0,4,4],nl:'muro',casa:8.5,found:[4,5,6,7],vieta:[[-9,0,4,9]],top:6,budget:420,save:290,T:12,P:30,un:'kN/m',obj:'30 kN/m',pal:3,tip:'La neve colpisce il muro anche tra un nodo e l’altro: tratti corti, puntelli dietro'},
+ {k:'diga',n:'Diga',mat:['cemento'],goal:[],linea:[3,0,3,6],nl:'muro',casa:8.8,found:[3,4,5,6,7],vieta:[[-9,0,3,9]],top:7,budget:590,save:490,T:12,P:40,un:'kN/m al piede',obj:'40 kN/m al piede',pal:1,tip:'L’acqua spinge in proporzione alla profondità: rinforza in basso'},
+ {k:'frana',n:'Frana',mat:['cemento','carbonio'],goal:[],linea:[2,4,8,4],nl:'tetto',casa:5,found:[1,2,3,7,8,9],vieta:[[3,0,7,3]],top:6,budget:1160,save:910,T:12,P:60,un:'kN a colpo',obj:'60 kN a colpo',pal:0,tip:'I massi cadono ovunque sul tetto: colpi brevi, quasi sempre tra due nodi'},
+ {k:'treno',n:'Espresso',mat:['cemento','carbonio'],goal:[],linea:[1,4,9,4],nl:'binario',found:[1,2,8],rocce:[],varco:[3,0,7,3],top:8,budget:1240,save:970,T:12,P:14,A:.2,un:'kN per asse',obj:'14 kN per asse + 0,20 g',pal:2,tip:'Un treno sopra, uno sotto e il terremoto: ogni chilo in più lo paghi due volte'}];
+// Carico sulla linea al tempo tt: pt=[[distanza dall'inizio, kN]…], q=kN/m in funzione della distanza. f: frazione della corsa in atto, w: suo peso
+const ASSI=[[0,1],[-1.1,1],[-2.5,.6],[-3.6,.6],[-4.9,.6],[-6,.6]],MASSI=[.55,.2,.82,.37,.68],LAM=lv=>Math.hypot(lv.linea[2]-lv.linea[0],lv.linea[3]-lv.linea[1]);
+function carico(lv,tt){const g=Math.max(0,tt)/lv.T*4,k=Math.floor(g),f=g-k,w=(k+1)/4,L=LAM(lv),o={f,w,k,pt:[],q:null,testa:0};
+  if(lv.k==='treno'){o.testa=-.4+f*(L+7);for(const[a,z]of ASSI){const x=o.testa+a;if(x>=0&&x<=L)o.pt.push([x,lv.P*w*z])}}
+  if(lv.k==='frana')MASSI.forEach((x,j)=>{const u=(f-.14-.17*j)*lv.T/4/.12;if(u>0&&u<1)o.pt.push([(x+k*.13)%1*L*.96+.02*L,lv.P*w*Math.sin(Math.PI*u)])});
+  if(lv.k==='valanga'){const u=f<.3?0:f<.35?(f-.3)/.05:f<.85?.4+.6*Math.exp(-(f-.35)*9):(1-f)/.15*.4;if(u>0)o.q=x=>lv.P*w*u*(1-.5*x/L)}
+  if(lv.k==='diga')o.q=x=>lv.P*g/4*(1-x/L);
+  return o}
+// distanze [inizio, fine] dell'asta se giace sulla linea
+const inLinea=(lv,q)=>{if(!lv.linea)return null;const[a,b,c,d]=lv.linea,L=LAM(lv),ux=(c-a)/L,uy=(d-b)/L,p=(x,y)=>Math.abs((x-a)*uy-(y-b)*ux)>1e-6?null:(x-a)*ux+(y-b)*uy,s0=p(q[0],q[1]),s1=p(q[2],q[3]);
+  return s0===null||s1===null||Math.min(s0,s1)<-1e-6||Math.max(s0,s1)>L+1e-6?null:[s0,s1]};
+const coperta=(lv,bs)=>{if(!lv.linea)return true;let t=0;for(const b of bs){const s=inLinea(lv,b);if(s&&MAT[b[4]].F)t+=Math.abs(s[1]-s[0])}return t>LAM(lv)-1e-6};
+const mats=lv=>['legno','acciaio','cavo',...(lv.mat||[])];
 const ancora=(lv,x,y)=>y===0&&lv.found.includes(x)||!!lv.ganci&&lv.ganci.some(g=>g[0]===x&&g[1]===y);
 // Il segmento passa dentro il rettangolo? Toccarne il bordo non conta.
 function entra(q,[a,b,c,d]){let t0=0,t1=1;for(const[p,v,lo,hi]of[[q[0],q[2]-q[0],a,c],[q[1],q[3]-q[1],b,d]]){if(!v){if(p<=lo||p>=hi)return false;continue}let u=(lo-p)/v,w=(hi-p)/v;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}return t1-t0>1e-9}
-const ostacolo=(lv,q)=>lv.varco&&entra(q,lv.varco)?'varco':(lv.rocce||[]).some(o=>entra(q,[o[0],-9,o[1],o[2]]))?'roccia':'';
+const ostacolo=(lv,q)=>(lv.vieta||[]).some(o=>entra(q,o))?'vietato':lv.varco&&entra(q,lv.varco)?'varco':(lv.rocce||[]).some(o=>entra(q,[o[0],-9,o[1],o[2]]))?'roccia':'';
 const len=b=>Math.hypot(b[2]-b[0],b[3]-b[1]);
 const cost=bs=>Math.round(bs.reduce((s,b)=>s+len(b)*MAT[b[4]].cost,0));
 const cLim=(m,L)=>Math.min(m.C,m.B/(L*L));
@@ -135,12 +171,12 @@ function makeSim(lv,bars){
   const add=(q,mt,src)=>{const i=id(q[0],q[1]),j=id(q[2],q[3]),L=len(q),m=MAT[mt];
     n[i].m+=m.m*L/2;n[j].m+=m.m*L/2;
     const ex=Math.abs(q[3]-q[1])*m.w;n[i].ex+=ex/2;n[j].ex+=ex/2;
-    b.push({i,j,L,mt,src,k:m.EA/L,c:0,f:0,s:0,u:0,mx:0,mc:false,dead:false})};
-  add([...lv.goal[0],...lv.goal[1]],'base',-1);
+    b.push({i,j,L,mt,src,k:m.EA/L,c:0,f:0,s:0,u:0,mx:0,mc:false,mf:0,ms:0,fl:false,li:src>=0?inLinea(lv,q):null,dead:false})};
+  if(lv.goal.length)add([...lv.goal[0],...lv.goal[1]],'base',-1);
   bars.forEach((q,i)=>add(q,q[4],i));
   const g=lv.goal.map(q=>id(...q));g.forEach((i,j)=>{const e=lv.ecc||.5;n[i].goal=j?e:1-e;n[i].m+=lv.M*n[i].goal});
   for(const e of b)e.c=.12*Math.sqrt(e.k*Math.min(n[e.i].m,n[e.j].m));
-  return{lv,n,b,g,t:0,tt:0,p:0,ph:0,hz:0,sh:0,wind:0,first:null,over:false,max:0,ev:[]};
+  return{lv,n,b,g,li:b.filter(e=>e.li),buco:!coperta(lv,bars),t:0,tt:0,p:0,ph:0,hz:0,sh:0,wind:0,first:null,over:false,max:0,ev:[]};
 }
 const SETTLE=1.2;
 function step(s){
@@ -156,18 +192,22 @@ function step(s){
   const da=set?4:.25;
   for(const a of n){a.fx=a.m*(ax-da*a.vx)+(q?q*lv.q*a.ex:0);a.fy=a.m*(-grav-da*a.vy);
     if(a.goal){a.fy-=P*(a.goal+(a===n[s.g[1]]?s.sq:-s.sq)/2);if(q)a.fx+=q*lv.tank/2}}
+  if(s.li.length&&!set){const o=carico(lv,s.tt),lat=lv.k==='valanga'||lv.k==='diga',dai=(a,F)=>{if(lat)a.fx+=F;else a.fy-=F};
+    for(const e of s.li){if(e.dead)continue;const[p,w]=e.li,A=n[p<w?e.i:e.j],B=n[p<w?e.j:e.i],s0=Math.min(p,w),L=e.L,pt=o.pt.filter(c=>c[0]>=s0&&c[0]<s0+L);e.mf=0;
+      for(const[x,F]of pt){const t=(x-s0)/L;dai(A,F*(1-t));dai(B,F*t);let M=0;for(const[y,H]of pt)M+=H*(Math.min(x,y)-s0)*(s0+L-Math.max(x,y))/L;e.mf=Math.max(e.mf,M)}
+      if(o.q){const a=o.q(s0),c=o.q(s0+L);dai(A,L*(2*a+c)/6);dai(B,L*(a+2*c)/6);e.mf+=(a+c)/2*L*L/8}}}
   s.max=0;
   for(const e of b){if(e.dead)continue;const A=n[e.i],B=n[e.j],dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1e-6,ux=dx/l,uy=dy/l;
     let f=e.k*(l-e.L)+e.c*((B.vx-A.vx)*ux+(B.vy-A.vy)*uy);
     if(e.mt==='cavo'&&(l<e.L||f<0))f=0;
     e.f=f;A.fx+=f*ux;A.fy+=f*uy;B.fx-=f*ux;B.fy-=f*uy;
     e.s+=(f-e.s)*Math.min(1,dt/.03);
-    const m=MAT[e.mt];e.u=e.s>=0?e.s/m.T:m.C?-e.s/cLim(m,e.L):0;
-    if(!s.first&&e.u>e.mx){e.mx=e.u;e.mc=e.s<0} // massimo fino alla prima rottura: dopo conta solo il crollo
+    const m=MAT[e.mt];e.u=e.s>=0?e.s/m.T:m.C?-e.s/cLim(m,e.L):0;let fl=false;if(e.li){e.ms+=(e.mf-e.ms)*Math.min(1,dt/.03);const v=m.F?e.ms/m.F:0;fl=v>e.u;e.u+=v}
+    if(!s.first&&e.u>e.mx){e.mx=e.u;e.mc=e.s<0;e.fl=fl} // massimo fino alla prima rottura: dopo conta solo il crollo
     if(e.mt!=='base'&&e.u>s.max)s.max=e.u;
     if(e.u>1&&e.mt!=='base'){e.dead=true;
-      const r={e,src:e.src,mt:e.mt,L:e.L,comp:e.s<0,buck:e.s<0&&m.B/(e.L*e.L)<m.C,p:s.p,hz:s.hz,t:s.t};
-      if(!s.first)s.first=r;s.ev.push(r)}}
+      const r={e,src:e.src,mt:e.mt,L:e.L,flex:fl,comp:e.s<0,buck:e.s<0&&m.B/(e.L*e.L)<m.C,p:s.p,hz:s.hz,t:s.t};
+      if(!s.first)s.first=r;s.ev.push(r);if(e.li)s.over=true}}
   for(const a of n){if(a.fix)continue;
     a.vx+=a.fx/a.m*dt;a.vy+=a.fy/a.m*dt;
     const v=Math.hypot(a.vx,a.vy);if(v>25){a.vx*=25/v;a.vy*=25/v}
@@ -175,6 +215,7 @@ function step(s){
     const pit=lv.gap&&a.x>lv.gap[0]&&a.x<lv.gap[1],fl=pit?-3:0;
     if(a.y<fl&&(a.y0>0||pit)){a.y=fl;a.vy=Math.max(0,-a.vy*.2);a.vx*=.98}}
   if(!s.over&&s.g.some(i=>n[i].y<n[i].y0-1||Math.abs(n[i].x-n[i].x0)>1.4))s.over=true;
+  if(!s.over&&!set&&(s.buco||s.li.some(e=>Math.hypot(n[e.i].x-n[e.i].x0,n[e.i].y-n[e.i].y0)>1.2||Math.hypot(n[e.j].x-n[e.j].x0,n[e.j].y-n[e.j].y0)>1.2)))s.over=true;
   if(!s.over&&s.p>=3){s.p=3;s.over=true;s.cap=true}
 }
 /*END*/
@@ -183,7 +224,7 @@ const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d');
 let st={lv:0,mat:'legno',d:LEVELS.map(()=>[]),best:LEVELS.map(()=>0),stars:LEVELS.map(()=>[0,0,0])};
 // I salvataggi con meno livelli (la prima versione ne aveva 3) si completano con valori vuoti.
 const load=o=>{if(!o||!Array.isArray(o.d))return;const f=(a,b)=>b.map((v,i)=>Array.isArray(a)&&a[i]!=null?a[i]:v);
-  st={...st,...o,d:f(o.d,st.d),best:f(o.best,st.best),stars:f(o.stars,st.stars)};if(!LEVELS[st.lv])st.lv=0;if(!['legno','acciaio','cavo'].includes(st.mat))st.mat='legno'};
+  st={...st,...o,d:f(o.d,st.d),best:f(o.best,st.best),stars:f(o.stars,st.stars)};if(!LEVELS[st.lv])st.lv=0;if(!mats(LEVELS[st.lv]).includes(st.mat))st.mat='legno'};
 try{load(JSON.parse(localStorage.getItem('reggi1')))}catch(e){}
 const save=()=>{try{localStorage.setItem('reggi1',JSON.stringify(st))}catch(e){}};
 let vista=null,rotte=[],mode='build',sim=null,hist=LEVELS.map(()=>[]),bad=-1,sel=-1,last=null,shot=null,marks=[],overT=0,drag=null,W=0,H=0,S=30,ox=0,gy=0,bg=null,debris=[],endT=0,toastT=0;
@@ -193,9 +234,9 @@ const say=(t,ms=2600)=>{$('toast').textContent=t;clearTimeout(toastT);if(ms)toas
 /* ---------- archivio: strutture salvate per livello e copia di sicurezza ---------- */
 const MAXS=8,salvati=()=>((st.salv=st.salv||{})[st.lv]=st.salv[st.lv]||[]),firma=d=>d.map(b=>{const a=b[0]+','+b[1],c=b[2]+','+b[3];return(a<c?a+c:c+a)+b[4]}).sort().join(' ');
 let sicuro=-1,arrivo=null;
-const mini=d=>{const l=LV(),h=l.top+2.4,q=(x,y)=>`${x} ${h-y-.5}`;return`<svg viewBox="-.5 0 11 ${h}" aria-hidden="true">${[...d,[...l.goal[0],...l.goal[1],'base']].map(b=>`<path d="M${q(b[0],b[1])}L${q(b[2],b[3])}" stroke="${MAT[b[4]].col}" stroke-width=".28" stroke-linecap="round"/>`).join('')}<rect x="${(l.goal[0][0]+l.goal[1][0])/2-.9}" y="${h-l.goal[0][1]-2}" width="1.8" height="1.4" rx=".2" fill="#fffaf0" stroke="#23303f" stroke-width=".12"/></svg>`};
+const mini=d=>{const l=LV(),h=l.top+2.4,q=(x,y)=>`${x} ${h-y-.5}`;return`<svg viewBox="-.5 0 11 ${h}" aria-hidden="true">${[...d,...(l.goal.length?[[...l.goal[0],...l.goal[1],'base']]:[])].map(b=>`<path d="M${q(b[0],b[1])}L${q(b[2],b[3])}" stroke="${MAT[b[4]].col}" stroke-width=".28" stroke-linecap="round"/>`).join('')}${l.goal.length?`<rect x="${(l.goal[0][0]+l.goal[1][0])/2-.9}" y="${h-l.goal[0][1]-2}" width="1.8" height="1.4" rx=".2" fill="#fffaf0" stroke="#23303f" stroke-width=".12"/>`:''}</svg>`};
 const giorno=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
-function archivio(o){$('archivio').hidden=!o;$('arch').setAttribute('aria-expanded',o);$('arch').textContent=o?'Chiudi':'Salva';if(!o){sicuro=-1;arrivo=null;return}
+function archivio(o){if(o)schede(false);$('archivio').hidden=!o;$('arch').setAttribute('aria-expanded',o);$('arch').textContent=o?'Chiudi':'Salva';if(!o){sicuro=-1;arrivo=null;return}
   const L=salvati(),f=firma(bars()),gia=L.some(q=>firma(q.d)===f);
   $('archivio').innerHTML=arrivo?`<h2>Ripristinare questa copia?</h2><p>Contiene ${arrivo.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle e ${Object.values(arrivo.salv).flat().length} strutture salvate. <b>Sostituisce tutto quello che c’è ora</b> (${st.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle).</p><div class="fila"><button data-a="si" class="no">Sostituisci</button><button data-a="annulla">Annulla</button></div>`:
   `<h2>Strutture salvate: ${LV().n}</h2>${bars().length?gia?'<p>La struttura sullo schermo è già salvata.</p>':L.length>=MAXS?`<p>Hai già ${MAXS} strutture per questo livello: eliminane una per salvarne un’altra.</p>`:'<p><button data-a="salva" class="go">Salva questa struttura</button></p>':'<p>Costruisci qualcosa, poi salvala qui.</p>'}
@@ -215,44 +256,53 @@ async function copia(){const nome='reggi-il-serbatoio-'+new Date().toISOString()
 const scarica=f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 // Da un file si accettano solo i campi conosciuti, con i tipi giusti.
 function pulisci(j){if(!j||j.gioco!=='reggi'||!j.dati||!Array.isArray(j.dati.d))return null;const o=j.dati,arr=v=>Array.isArray(v)?v:[],n=v=>Number.isFinite(v)&&v>=0?v:0;
-  const asta=b=>Array.isArray(b)&&b.length===5&&[0,1,2,3].every(i=>Number.isInteger(b[i])&&b[i]>=0&&b[i]<=10)&&len(b)>0&&len(b)<=LMAX+.01&&['legno','acciaio','cavo'].includes(b[4]),asteOk=v=>arr(v).filter(asta).slice(0,200).map(b=>[...b]);
-  return{lv:LEVELS[o.lv]?o.lv:0,mat:['legno','acciaio','cavo'].includes(o.mat)?o.mat:'legno',vel:[1,2,4].includes(o.vel)?o.vel:1,d:LEVELS.map((_,i)=>asteOk(o.d[i])),best:LEVELS.map((_,i)=>n(arr(o.best)[i])),stars:LEVELS.map((_,i)=>[0,1,2].map(k=>arr(arr(o.stars)[i])[k]?1:0)),
-    salv:Object.fromEntries(LEVELS.map((_,i)=>[i,arr(o.salv&&o.salv[i]).slice(0,MAXS).map(q=>({d:asteOk(q&&q.d),p:n(q&&q.p),t:n(q&&q.t)})).filter(q=>q.d.length)]))}}
+  const asta=lv=>b=>Array.isArray(b)&&b.length===5&&[0,1,2,3].every(i=>Number.isInteger(b[i])&&b[i]>=0&&b[i]<=10)&&len(b)>0&&len(b)<=LMAX+.01&&mats(lv).includes(b[4]),asteOk=(v,i)=>arr(v).filter(asta(LEVELS[i])).slice(0,200).map(b=>[...b]);
+  return{lv:LEVELS[o.lv]?o.lv:0,mat:['legno','acciaio','cavo'].includes(o.mat)?o.mat:'legno',vel:[1,2,4].includes(o.vel)?o.vel:1,d:LEVELS.map((_,i)=>asteOk(o.d[i],i)),best:LEVELS.map((_,i)=>n(arr(o.best)[i])),stars:LEVELS.map((_,i)=>[0,1,2].map(k=>arr(arr(o.stars)[i])[k]?1:0)),
+    salv:Object.fromEntries(LEVELS.map((_,i)=>[i,arr(o.salv&&o.salv[i]).slice(0,MAXS).map(q=>({d:asteOk(q&&q.d,i),p:n(q&&q.p),t:n(q&&q.t)})).filter(q=>q.d.length)]))}}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o=null;try{if(f.size<2e6)o=pulisci(JSON.parse(await f.text()))}catch(_){}if(!o){archivio(false);return say('Il file non è una copia di Reggi il serbatoio',4000)}arrivo=o;archivio(true)};
 const hint=()=>{if(mode==='build'&&!bars().length)say(st.lv?LV().tip:'Trascina il dito da un punto giallo a un altro punto',0)};
 const fresh=()=>{bad=sel=-1;last=null;rotte=[]}; // la struttura è cambiata: selezione e sforzi non valgono più
 const num=(v,d=1)=>v.toFixed(d).replace('.',',');
-const sforzo=q=>q.u<.005?'scarica':Math.min(100,Math.round(q.u*100))+'% in '+(q.c?'compressione':'trazione');
+const sforzo=q=>q.u<.005?'scarica':Math.min(100,Math.round(q.u*100))+'% in '+(q.f?'flessione':q.c?'compressione':'trazione');
 const pct=p=>Math.floor(p*100+1e-6);
-const come=r=>r.c?(r.b?'piegata per instabilità':'schiacciata'):'strappata in trazione';
+const come=r=>r.f?'spezzata in flessione':r.c?(r.b?'piegata per instabilità':'schiacciata'):'strappata in trazione';
 const desc=i=>{const k=rotte.findIndex(r=>r.i===i),fine=k>=0?`. Rotta per ${k+1}ª al ${pct(rotte[k].p)}%, ${come(rotte[k])}`:'';const b=bars()[i];return`${MAT[b[4]].n} ${num(len(b))} m, ${euro(Math.round(len(b)*MAT[b[4]].cost))}${last&&last[i]?': '+sforzo(last[i]):''}${fine}`};
-const val=(lv,p)=>[lv.q&&Math.round(lv.V*Math.sqrt(p))+' km/h',lv.P&&Math.round(lv.P*p)+' kN',lv.A&&num(lv.A*p,2)+' g'].filter(Boolean).join(' + ');
+const val=(lv,p)=>[lv.q&&Math.round(lv.V*Math.sqrt(p))+' km/h',lv.P&&Math.round(lv.P*p)+' '+(lv.un||'kN'),lv.A&&num(lv.A*p,2)+' g'].filter(Boolean).join(' + ');
 
+// il pezzo corto e quello da 4 m in compressione: la differenza è l'instabilità
+const scheda=k=>{const m=MAT[k];return`${m.b||m.n}: tira ${m.T} kN, `+(m.C?`spinge ${m.C} (a 4 m ${Math.round(cLim(m,4))}), `:'non spinge, ')+`pesa ${Math.round(m.m*1000)} kg/m`};
+// Scheda di confronto: valori del gioco, gli stessi che usa il solutore
+const USO={legno:'Puntoni corti ed economici. Sopra i 2 m si piega: accorcialo con un nodo in mezzo. In trazione è il suo lato debole (nodi del legno).',acciaio:'Tiene in tutti i versi. Usalo per le aste lunghe compresse e dove il legno cede.',cavo:'Solo per tirare, ed è il più conveniente. Se lo comprimi si affloscia. Mai per binari, muri o tetti.',cemento:'Pilastri, archi e muri: schiacciato è il migliore. Tirato si spezza subito, e il suo peso carica la struttura e il terremoto.',carbonio:'Tiranti molto carichi e travi inflesse, dove il peso conta: sbalzi e terremoti. Compresso e lungo si piega.'};
+function schede(o){$('schede').hidden=!o;$('sel').setAttribute('aria-expanded',o);if(!o)return;const ks=mats(LV()),mx=f=>Math.max(...ks.map(k=>f(MAT[k]))),rg=(t,f,col,un,m,z)=>`<dt>${t}</dt><dd><i style="width:${f(m)/z*100}%;background:${col}"></i></dd><b>${f(m)?Math.round(f(m))+' '+un:'no'}</b>`,C=L=>m=>m.C?cLim(m,L):0,zt=mx(m=>m.T),zc=mx(C(1)),zf=mx(m=>m.F),zp=mx(m=>m.m);
+  $('schede').innerHTML=`<h2>Materiali di questo livello</h2><p>Trazione: l’asta viene tirata. Compressione: viene schiacciata, e più è lunga prima si piega. Flessione: il carico cade tra i due nodi e la incurva; succede solo su binari, muri e tetti. Tocca per chiudere.</p><div class="sch">${ks.map(k=>{const m=MAT[k];return`<section><h3><i style="background:${m.col}"></i>${m.n} <small>${m.cost} €/m</small></h3><dl>${rg('Trazione',m=>m.T,'#1f6fc4','kN',m,zt)}${rg('Compressione, 1 m',C(1),'#d43d2a','kN',m,zc)}${rg('Compressione, 2 m',C(2),'#d43d2a','kN',m,zc)}${rg('Compressione, 4 m',C(4),'#d43d2a','kN',m,zc)}${rg('Flessione',m=>m.F,'#e39a1c','kN·m',m,zf)}${rg('Peso',m=>m.m*1000,'#6b7480','kg/m',m,zp*1000)}</dl><p>${USO[k]}</p></section>`}).join('')}</div>`;$('schede').scrollTop=0}
+$('sel').onclick=()=>{const o=$('schede').hidden;menu(false);archivio(false);schede(o)};$('schede').onclick=()=>schede(false);
+const peso=bs=>bs.reduce((s,b)=>s+len(b)*MAT[b[4]].m*G,0);
 function ui(){
   const sta=i=>`<span class="st">${st.stars[i].map(x=>x?'★':'☆').join('')}</span>`,n3=i=>st.stars[i].reduce((a,b)=>a+b);
   $('lv').innerHTML=`${st.lv+1}. ${LV().n} ${sta(st.lv)} ▾`;$('lv').setAttribute('aria-label',`Livello ${st.lv+1}, ${LV().n}, ${n3(st.lv)} stelle su 3. Cambia livello`);
   $('lista').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-current="${i===st.lv}" aria-label="${l.n}, ${n3(i)} stelle su 3">${i+1}. ${l.n} ${sta(i)}<small>${l.tip}</small></button>`).join('');
-  $('mats').innerHTML=['legno','acciaio','cavo'].map(k=>`<button data-m="${k}" aria-pressed="${st.mat===k}"><i style="background:${MAT[k].col};box-shadow:0 0 0 1px #fff8"></i>${MAT[k].n}<small>${MAT[k].cost} €/m</small></button>`).join('')+`<button id="del" ${sel<0?'disabled':''}><i style="background:${sel<0?'var(--red)':'#fff'}"></i>Elimina<small>asta scelta</small></button>`;
-  $('sel').textContent=sel>=0?desc(sel):'Tocca un’asta per cambiarla o eliminarla';
+  $('mats').className=LV().mat?'piu':'';$('mats').innerHTML=mats(LV()).map(k=>`<button data-m="${k}" aria-pressed="${st.mat===k}"><i style="background:${MAT[k].col};box-shadow:0 0 0 1px #fff8"></i>${MAT[k].b||MAT[k].n}<small>${MAT[k].cost} €/m</small></button>`).join('')+`<button id="del" ${sel<0?'disabled':''}><i style="background:${sel<0?'var(--red)':'#fff'}"></i>Elimina<small>asta scelta</small></button>`;
+  $('sel').innerHTML=(sel>=0?desc(sel):scheda(st.mat))+' <u>Confronta</u>';
   $('stop').textContent=mode==='replay'?'Chiudi il replay':'Ferma il collaudo';
   $('build').hidden=mode!=='build';$('run').hidden=mode!=='run'&&mode!=='replay';$('res').hidden=mode!=='res';
   $('undo').disabled=!hist[st.lv].length;$('clear').disabled=!bars().length;$('esito').disabled=!ult();$('vel').hidden=mode!=='run';
   document.querySelectorAll('#vel button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===(st.vel||1)));$('edit').textContent=vista&&!uguali()?'Torna alla struttura':'Modifica struttura';
   if(mode==='build'){$('il').textContent='Budget rimasto';$('iv').textContent=euro(LV().budget-cost(bars()));$('rl').textContent='Obiettivo';$('rv').textContent=LV().obj}
 }
-const setMode=m=>{mode=m;ui();size()};
+const setMode=m=>{mode=m;schede(false);ui();size()};
 /* ---------- modifica ---------- */
 const push=()=>{hist[st.lv].push(JSON.stringify(bars()));if(hist[st.lv].length>60)hist[st.lv].shift()};
 const eq=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3]||a[0]===b[2]&&a[1]===b[3]&&a[2]===b[0]&&a[3]===b[1];
 function nodes(bs=bars()){const m=new Map(),a=(x,y)=>m.set(x+','+y,[x,y]);LV().found.forEach(x=>a(x,0));(LV().ganci||[]).forEach(g=>a(...g));LV().goal.forEach(g=>a(...g));bs.forEach(b=>{a(b[0],b[1]);a(b[2],b[3])});return[...m.values()]}
 const inside=(p,b)=>{const cx=(b[2]-b[0])*(p[1]-b[1])-(b[3]-b[1])*(p[0]-b[0]);if(cx)return 0;const d=(p[0]-b[0])*(b[2]-b[0])+(p[1]-b[1])*(b[3]-b[1]),l=(b[2]-b[0])**2+(b[3]-b[1])**2;return d>0&&d<l?d/l:0};
 const anchor=(x,y)=>ancora(LV(),x,y);
-const okNode=(x,y)=>{const l=LV();if(l.varco&&x>l.varco[0]&&x<l.varco[2]&&y<l.varco[3]||(l.rocce||[]).some(o=>x>=o[0]&&x<=o[1]&&y<=o[2])&&!anchor(x,y))return false;return x>=0&&x<=10&&y>=0&&y<=l.top&&(y>0||anchor(x,y)||l.gap&&x>l.gap[0]&&x<l.gap[1])};
+const okNode=(x,y)=>{const l=LV();if((l.vieta||[]).some(o=>x>o[0]&&x<o[2]&&y<o[3]))return false;if(l.varco&&x>l.varco[0]&&x<l.varco[2]&&y<l.varco[3]||(l.rocce||[]).some(o=>x>=o[0]&&x<=o[1]&&y<=o[2])&&!anchor(x,y))return false;return x>=0&&x<=10&&y>=0&&y<=l.top&&(y>0||anchor(x,y)||l.gap&&x>l.gap[0]&&x<l.gap[1])};
 function addBar(a,b,mat){
   const nb=[...a,...b,mat];if(len(nb)>LMAX+.01)return say('Lunghezza massima 4 m');
-  if(eq(nb,[...LV().goal[0],...LV().goal[1]]))return say('La piattaforma c’è già');
-  const os=ostacolo(LV(),nb);if(os)return say(os==='varco'?'Qui passa il treno: gira attorno al varco':'L’asta attraversa la roccia');
-  if(anchor(...a)&&anchor(...b))return say('Le fondazioni sono già fisse');
+  if(LV().goal.length&&eq(nb,[...LV().goal[0],...LV().goal[1]]))return say('La piattaforma c’è già');
+  const os=ostacolo(LV(),nb);if(os)return say(os==='vietato'?({valanga:'Da lì arriva la valanga: costruisci dietro il muro',diga:'Lì c’è l’acqua: costruisci dietro la diga'}[LV().k]||'Lì sotto c’è chi devi proteggere: lascia libero'):os==='varco'?'Qui passa il treno: gira attorno al varco':'L’asta attraversa la roccia');
+  if(mat==='cavo'&&inLinea(LV(),nb))return say('Un cavo non può fare da '+LV().nl+': serve un’asta rigida');
+  if(anchor(...a)&&anchor(...b)&&!inLinea(LV(),nb))return say('Le fondazioni sono già fisse');
   const mid=nodes().map(p=>[inside(p,nb),p]).filter(q=>q[0]).sort((p,q)=>p[0]-q[0]).map(q=>q[1]);
   const pts=[a,...mid,b];let bs=bars().map(b=>[...b]);
   for(const p of [a,b])bs=bs.flatMap(q=>inside(p,q)?[[q[0],q[1],...p,q[4]],[...p,q[2],q[3],q[4]]]:[q]);
@@ -283,18 +333,18 @@ function salda(p){if(anchor(...p)||LV().goal.some(g=>g[0]===p[0]&&g[1]===p[1]))r
   const[a,b]=t.map(q=>q[0]===p[0]&&q[1]===p[1]?[q[2],q[3]]:[q[0],q[1]]),u=[...a,...b,t[0][4]];if(!inside(p,u)||len(u)>LMAX+.01||bs.some(q=>eq(q,u)))return;bs[bs.indexOf(t[0])]=u;bs.splice(bs.indexOf(t[1]),1)}
 const del=()=>{if(mode!=='build'||sel<0)return;push();const[v]=bars().splice(sel,1);salda([v[0],v[1]]);salda([v[2],v[3]]);fresh();tap=null;save();ui();hint()};
 $('mats').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='del')return del();
-  const m=b.dataset.m;if(sel>=0&&bars()[sel][4]!==m){const c=bars().map(b=>[...b]),k=sel;c[k][4]=m;if(cost(c)>LV().budget)return say('Budget insufficiente per cambiare materiale');push();st.d[st.lv]=c;fresh();sel=k}
+  const m=b.dataset.m;if(sel>=0&&bars()[sel][4]!==m){const c=bars().map(b=>[...b]),k=sel;c[k][4]=m;if(m==='cavo'&&inLinea(LV(),c[k]))return say('Un cavo non può fare da '+LV().nl);if(cost(c)>LV().budget)return say('Budget insufficiente per cambiare materiale');push();st.d[st.lv]=c;fresh();sel=k}
   st.mat=m;ui();save()};
 const undo=()=>{const h=hist[st.lv].pop();if(h){st.d[st.lv]=JSON.parse(h);fresh();save();ui();hint()}};
 $('undo').onclick=()=>{archivio(false);undo()};addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&mode==='build'&&$('archivio').hidden){e.preventDefault();undo()}
-  if((e.key==='Delete'||e.key==='Backspace')&&$('archivio').hidden)del();if(e.key==='Escape'){menu(false);archivio(false)}});
+  if((e.key==='Delete'||e.key==='Backspace')&&$('archivio').hidden)del();if(e.key==='Escape'){schede(false);menu(false);archivio(false)}});
 $('clear').onclick=()=>{archivio(false);push();st.d[st.lv]=[];fresh();save();ui();hint()};
-const menu=o=>{$('lista').hidden=!o;$('lv').setAttribute('aria-expanded',o)};
-const goLevel=i=>{menu(false);archivio(false);vista=null;st.lv=i;sim=null;fresh();tap=null;debris=[];$('toast').textContent='';bg=null;setMode('build');save();hint()};
+const menu=o=>{if(o)schede(false);$('lista').hidden=!o;$('lv').setAttribute('aria-expanded',o)};
+const goLevel=i=>{menu(false);archivio(false);vista=null;st.lv=i;if(!mats(LEVELS[i]).includes(st.mat))st.mat='legno';sim=null;fresh();tap=null;debris=[];$('toast').textContent='';bg=null;setMode('build');save();hint()};
 $('lv').onclick=()=>{if(mode==='run'||mode==='replay')return say('Prima ferma il collaudo');archivio(false);menu($('lista').hidden)};
 $('lista').onclick=e=>{const b=e.target.closest('button');if(b)goLevel(+b.dataset.i);else menu(false)};
 /* ---------- collaudo ---------- */
-$('go').onclick=()=>{if(!bars().length)return say('Prima collega il serbatoio agli appoggi');menu(false);archivio(false);sim=makeSim(LV(),bars());debris=[];marks=[];endT=acc=overT=0;fresh();tap=null;$('toast').textContent='';setMode('run')};
+$('go').onclick=()=>{if(!coperta(LV(),bars()))return say(`Copri tutto il ${LV().nl} tratteggiato con aste rigide, senza buchi`,4000);if(!bars().length)return say('Prima collega il serbatoio agli appoggi');menu(false);archivio(false);sim=makeSim(LV(),bars());debris=[];marks=[];endT=acc=overT=0;fresh();tap=null;$('toast').textContent='';setMode('run')};
 $('stop').onclick=()=>{if(mode==='replay'){sim=null;setMode('res')}else if(sim)finish(true)};
 const uguali=()=>JSON.stringify(vista)===JSON.stringify(st.d[st.lv]);
 $('vel').onclick=e=>{const b=e.target.closest('button');if(b){st.vel=+b.dataset.v;save();ui()}};
@@ -311,12 +361,12 @@ function finish(stopped){
   const l=LV(),p=sim.p,c=cost(bars()),got=[p>=1,p>=1.5,p>=1&&c<=l.save],f=sim.first;
   {const f=firma(bars());for(const q of salvati())if(firma(q.d)===f)q.p=Math.max(q.p||0,p)}
   got.forEach((g,i)=>{if(g)st.stars[st.lv][i]=1});st.best[st.lv]=Math.max(st.best[st.lv],p);
-  bad=f?f.src:-1;last=[];sim.b.forEach(e=>{if(e.src>=0)last[e.src]={u:e.mx,c:e.mc}});
+  bad=f?f.src:-1;last=[];sim.b.forEach(e=>{if(e.src>=0)last[e.src]={u:e.mx,c:e.mc,f:e.fl}});
   shot=f?{from:f.t-.5,slow:f.t+.25,to:Math.min(f.t+4,Math.max(f.t+1,overT+.5))}:sim.over&&!sim.cap?{from:overT-1,slow:0,to:overT+.6}:null;
   const titolo=p>=1?'Collaudo superato: '+pct(p)+'%':(stopped?'Fermato al ':'Crollo al ')+pct(p)+'%';
-  let t='Ha retto fino a '+val(l,p)+'. ';
+  let t='Ha retto fino a '+val(l,p)+`. La struttura da sola pesa ${num(peso(bars()))} kN. `;
   if(sim.cap)t+='Oltre il 300% il collaudo si ferma: struttura sovradimensionata, prova a spendere meno.';
-  else if(f){t+=`Prima a cedere: ${MAT[f.mt].n.toLowerCase()} da ${f.L.toFixed(1).replace('.',',')} m, ${f.comp?(f.buck?'per instabilità: accorcia l’asta'+(f.mt==='acciaio'?'':' o usa acciaio'):'per compressione'):'per trazione'}.`;
+  else if(f){t+=`Prima a cedere: ${MAT[f.mt].n.toLowerCase()} da ${f.L.toFixed(1).replace('.',',')} m, ${f.flex?'per flessione: il carico cade tra i due nodi, accorcia il tratto o usa un materiale più rigido':f.comp?(f.buck?'per instabilità: accorcia l’asta'+(f.mt==='legno'?' o usa acciaio':''):'per compressione'):'per trazione'}.`;
     if(l.k==='sisma')t+=` Il terreno oscillava a ${f.hz.toFixed(1).replace('.',',')} Hz.`}
   else if(!stopped)t+='Nessuna asta rotta: la struttura è labile. Chiudi i riquadri in triangoli.';
   const idle=bars().filter((b,i)=>last[i].u<.1);
@@ -329,7 +379,7 @@ function finish(stopped){
 function mostra(){const e=ult(),l=LV();if(!e)return;const{p,c,got}=e;vista=e.d;sim=null;sel=-1;({last,bad,shot,rotte}=e);
   $('slow').hidden=!shot;$('rt').textContent=e.titolo;$('rp').textContent=(uguali()?'':'Questa è la struttura del collaudo: quella attuale è diversa. ')+e.t;$('rt2').scrollTop=0;
   $('il').textContent='Collaudo';$('iv').textContent=pct(p)+'%';$('rl').textContent=l0(l);$('rv').textContent=val(l,p);
-  $('rr').innerHTML=rotte.length?`<b>Ordine di rottura</b><ol>${rotte.slice(0,8).map((r,i)=>`<li><i>${i+1}</i><span>${MAT[r.mt].n} ${num(r.L)} m, ${r.c?r.b?'piegata':'schiacciata':'strappata'} al ${pct(r.p)}%</span></li>`).join('')}</ol>${rotte.length>8?`e altre ${rotte.length-8}`:''}`:'';
+  $('rr').innerHTML=rotte.length?`<b>Ordine di rottura</b><ol>${rotte.slice(0,8).map((r,i)=>`<li><i>${i+1}</i><span>${MAT[r.mt].n} ${num(r.L)} m, ${r.f?'spezzata':r.c?r.b?'piegata':'schiacciata':'strappata'} al ${pct(r.p)}%</span></li>`).join('')}</ol>${rotte.length>8?`e altre ${rotte.length-8}`:''}`:'';
   $('rs').innerHTML=['Regge il 100% dell’obiettivo','Regge il 150%',`Regge il 100% con al massimo ${euro(l.save)} (spesi ${euro(c)})`].map((x,i)=>`<li class="${got[i]?'on':''}"><span aria-hidden="true">${got[i]?'★':'☆'}</span>${x}</li>`).join('');
   setMode('res');
 }
@@ -342,7 +392,7 @@ function size(){
   const r=cv.parentElement.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width||!r.height)return;
   W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;X.setTransform(d,0,0,d,0,0);
   const l=LV(),wide=matchMedia('(orientation:landscape)').matches,inf=$('info'),left=wide?inf.offsetLeft+inf.offsetWidth:0;
-  const dep=l.gap?(wide?1.6:2):(wide?.8:1),up=Math.max(l.goal[0][1]+2.3,l.top+.4),top=wide?6:64;
+  const dep=l.gap?(wide?1.6:2):(wide?.8:1),up=Math.max((l.goal.length?l.goal[0][1]:0)+2.3,l.top+.4),top=wide?6:64;
   S=Math.min((W-left)/10.6,(H-top)/(up+dep));ox=left+(W-left-10*S)/2;gy=H-dep*S;
   if(l.gap&&!wide)gy=Math.min(gy,Math.max(H*.72,up*S+64));
   paint(d);
@@ -395,6 +445,23 @@ function labels(){ // percentuali sulle aste più sollecitate, senza sovrapporle
   bars().map((b,i)=>[last[i].u,b,i]).filter(q=>q[0]>=.3&&!rotte.some(r=>r.i===q[2])).sort((a,b)=>b[0]-a[0]).forEach(([,b,i])=>{
     const x=px(b[0]+(b[2]-b[0])*.4),y=py(b[1]+(b[3]-b[1])*.4);if(put.length>17||put.some(p=>Math.abs(p[0]-x)<40&&Math.abs(p[1]-y)<21))return;put.push([x,y]);
     X.fillStyle=i===bad?'#ffc933':'#fff6e6';X.beginPath();X.roundRect(x-19,y-10,38,20,6);X.fill();text(Math.min(100,Math.round(last[i].u*100))+'%',x,y,14)})}
+// Tutto ciò che sta dietro alle aste: serbatoio, treno, neve, acqua, massi, chi si protegge
+function fondo(live){const l=LV(),n=live&&sim.n,w=live?sim.over&&!sim.cap?1:Math.min(1,sim.max):.1;
+  if(l.goal.length){const[a,b]=live?sim.g.map(i=>n[i]):l.goal.map(q=>({x:q[0],y:q[1]}));if(!live)bar(px(a.x),py(a.y),px(b.x),py(b.y),'base');
+    tank(px(a.x),py(a.y),px(b.x),py(b.y),l.P?live?Math.min(.95,.08+.87*sim.p):.08:.7,w,l.ecc,l.osc?live?sim.sq:0:null);return}
+  if(l.casa)tank(px(l.casa)-S*.5,py(0)-S*.02,px(l.casa)+S*.5,py(0)-S*.02,.7,w);
+  const[x0,y0,x1,y1]=l.linea,o=carico(l,live?sim.tt:0),L=LAM(l);
+  const alto=x=>{if(!live)return y0;for(const e of sim.li){const A=n[e.i],B=n[e.j],a=Math.min(...e.li),b=Math.max(...e.li),d=x-x0;if(!e.dead&&d>=a&&d<=b){const t=(d-a)/(b-a),[p,q]=e.li[0]<e.li[1]?[A,B]:[B,A];return p.y+(q.y-p.y)*t}}return x<x0||x>x1?y0:y0-(sim.over?.8:0)};
+  if(l.k==='treno'){const t=live?x0+o.testa:x0-.6;[[.35,-1.45,'#b23a2a',1],[-2.15,-3.95,'#2f6f73'],[-4.55,-6.35,'#2f6f73']].forEach(([a,b,col,loco])=>{const xa=t+b,xb=t+a,ya=alto(xa+.35),yb=alto(xb-.35);X.save();X.translate(px((xa+xb)/2),py((ya+yb)/2));X.rotate(Math.atan2(py(yb)-py(ya),px(xb)-px(xa)));const W_=(xb-xa)*S,h=S*(loco?1.05:.9);
+      X.fillStyle=col;X.strokeStyle='#23303f';X.lineWidth=2;X.beginPath();X.roundRect(-W_/2,-h-S*.24,W_,h,S*.12);X.fill();X.stroke();X.fillStyle='#dff0f2';for(let i=0;i<(loco?1:3);i++){X.beginPath();X.roundRect(loco?W_*.12:-W_/2+S*.2+i*W_*.29,-h-S*.06,loco?W_*.28:W_*.2,S*.34,3);X.fill()}
+      if(loco){X.fillStyle='#23303f';X.fillRect(-W_*.36,-h-S*.5,S*.2,S*.28)}for(const u of[-.31,.31])dot(W_*u,-S*.17,S*.17,'#23303f','#cfd6db');X.restore()});
+    text('+'+Math.round(o.w*100)+'%',px(t-.55),py(alto(t-.55))-S*1.62,Math.max(13,S*.34))}
+  if(l.k==='diga'){const h=L*Math.min(.99,live?Math.sqrt(Math.max(.03,sim.p)):.2),q=X.createLinearGradient(0,py(h),0,py(0));q.addColorStop(0,'#5fb6d6d0');q.addColorStop(1,'#1f5f86e8');X.fillStyle=q;const wx=y=>{if(!live)return x0;for(const e of sim.li){const a=Math.min(...e.li),b=Math.max(...e.li);if(!e.dead&&y>=a&&y<=b){const[p,z]=e.li[0]<e.li[1]?[n[e.i],n[e.j]]:[n[e.j],n[e.i]];return p.x+(z.x-p.x)*(y-a)/(b-a)}}return x0};
+    X.beginPath();X.moveTo(-60,py(h));for(let x=-60;x<px(wx(h))-4;x+=14)X.lineTo(x,py(h)+Math.sin(x*.05+(live?sim.t*3:0))*2.5);for(let y=h;y>=0;y-=.25)X.lineTo(px(wx(y)),py(y));X.lineTo(px(wx(0)),py(0));if(live&&sim.over&&!sim.cap){X.lineTo(W+60,py(0));X.lineTo(W+60,py(.5));X.lineTo(px(x0),py(1.2))}X.lineTo(-60,py(0));X.fill()}
+  if(l.k==='valanga'){X.fillStyle='#e9f1f6';X.beginPath();X.moveTo(-60,py(4.6));X.quadraticCurveTo(px(x0-3),py(1.4),px(x0-.9),py(.12));X.lineTo(px(x0-.9),py(0)+2);X.lineTo(-60,py(0)+2);X.fill();
+    if(live){const f=o.f,sf=sim.over&&!sim.cap,g=f<.3?f/.3:1,al=f>.8?(1-f)/.2:1,fr=sf?x0+3.5:x0-6+6*g,h=(f<.3?1.2+g:2.2+Math.min(1.5,(f-.3)*7))*(.75+.25*Math.min(1.4,o.w));X.globalAlpha=Math.max(0,al);for(let i=0;i<46;i++){const u=(i*.618)%1,v=((i*37)%46)/46,x=fr-.25-u*3.6,y=v*h*(1-u*.35)+Math.sin(sim.t*9+i)*.08+u*u*1.6;if(x<x0-.15||sf)dot(px(x),py(Math.max(.15,y)),S*(.24+.3*((i*7%10)/10)),i%3?'#ffffff':'#d5e3ec')}X.globalAlpha=1}}
+  if(l.k==='frana')MASSI.forEach((m,j)=>{const x=x0+((m+o.k*.13)%1*.96+.02)*L,u=live?(o.f-.14-.17*j)*l.T/4:-.28-.12*j;if(u<-.9||u>.9||live&&sim.over)return;const r=S*.34*Math.cbrt(live?o.w:1),t=u<0?y0+r/S+4.9*u*u*1.6:y0+r/S+2.2*u-4.9*u*u,s_=j%2?1:-1;if(t<0)return;X.save();X.translate(px(x+(u>0?u*s_*2:0)),py(t));X.rotate(u*4+j);X.fillStyle='#8a6a55';X.strokeStyle='#23303f';X.lineWidth=2;X.beginPath();for(let i=0;i<7;i++){const a=i*.898,k=r*(.85+.25*((i*j+3)%3)/2);X.lineTo(Math.cos(a)*k,Math.sin(a)*k)}X.closePath();X.fill();X.stroke();X.restore()});
+  if(mode==='build'){X.setLineDash([9,7]);X.strokeStyle='#ffc933';X.lineWidth=5;X.beginPath();X.moveTo(px(x0),py(y0));X.lineTo(px(x1),py(y1));X.stroke();X.setLineDash([])}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw(now){
   const l=LV(),live=sim&&(mode==='run'||mode==='replay');X.clearRect(0,0,W,H);const sh=live&&l.A?Math.max(-50,Math.min(50,sim.sh*S*(calm?.3:1))):0;
@@ -404,22 +471,22 @@ function draw(now){
   if(l.varco&&mode==='build'){const[a,,b,h]=l.varco;X.setLineDash([8,6]);X.strokeStyle='#fff6e6';X.lineWidth=2.5;X.strokeRect(px(a),py(h),(b-a)*S,h*S);X.setLineDash([])}
   if(live){
     const n=sim.n;
-    for(const e of sim.b){if(e.dead)continue;const a=n[e.i],b=n[e.j];bar(px(a.x),py(a.y),px(b.x),py(b.y),e.mt,e.mt==='base'?0:mix('#f3e6c8',e.s<0?'#d43d2a':'#1f6fc4',.12+e.u))}
+    fondo(true);
+    for(const e of sim.b){if(e.dead)continue;const a=n[e.i],b=n[e.j],fl=e.li&&e.ms/MAT[e.mt].F>e.u/2;bar(px(a.x),py(a.y),px(b.x),py(b.y),e.mt,e.mt==='base'?0:mix('#f3e6c8',fl?'#e39a1c':e.s<0?'#d43d2a':'#1f6fc4',.12+e.u))}
     for(const q of debris){X.save();X.translate(px(q.x),py(q.y));X.rotate(q.a);bar(-q.l*S/2,0,q.l*S/2,0,q.mt,'#6b6460');X.restore()}
     for(const a of n)if(!a.fix)dot(px(a.x),py(a.y),S*.12,'#23303f');
-    const[a,b]=sim.g.map(i=>n[i]);tank(px(a.x),py(a.y),px(b.x),py(b.y),l.P?Math.min(.95,.08+.87*sim.p):.7,sim.over&&!sim.cap?1:Math.min(1,sim.max),l.ecc,l.osc?sim.sq:null);
     marks.slice(0,9).forEach((m,i)=>{const x=px(m[0]),y=py(m[1]);dot(x,y,i?10:13,i?'#fff6e6':'#ffc933','#23303f');text(i+1,x,y,i?13:16)});
     if(l.q){X.strokeStyle='#ffffffb0';X.lineWidth=2.5;for(let i=0;i<4+sim.p*8;i++){const y=(i*97%100)/100*gy,k=W+200,x=((now*(.25+.5*Math.sqrt(sim.p))+i*211)%k)-150,L=40+80*sim.wind;X.beginPath();X.moveTo(x,y);X.quadraticCurveTo(x+L/2,y-6,x+L,y);X.stroke()}}
   }else{
     if(mode==='build')for(let x=0;x<=10;x++)for(let y=0;y<=l.top;y++)if(okNode(x,y))dot(px(x),py(y),2.6,l.pal?'#ffffffa0':'#23303f70');
-    const spa=mode==='res'?spaiate():[];bars().forEach((b,i)=>bar(px(b[0]),py(b[1]),px(b[2]),py(b[3]),b[4],mode==='res'&&last&&last[i]?mix('#f3e6c8',last[i].c?'#d43d2a':'#1f6fc4',.08+last[i].u):0,i===sel?'#1b1b1b':i===bad?(mode==='res'?'#ffc933':'#d43d2a'):spa.includes(i)?'#7a3fc0':0));
+    fondo(false);
+    const spa=mode==='res'?spaiate():[];bars().forEach((b,i)=>bar(px(b[0]),py(b[1]),px(b[2]),py(b[3]),b[4],mode==='res'&&last&&last[i]?mix('#f3e6c8',last[i].f?'#e39a1c':last[i].c?'#d43d2a':'#1f6fc4',.08+last[i].u):0,i===sel?'#1b1b1b':i===bad?(mode==='res'?'#ffc933':'#d43d2a'):spa.includes(i)?'#7a3fc0':0));
     if(mode==='build'&&sel>=0){const b=bars()[sel];bar(px(b[0]),py(b[1]),px(b[2]),py(b[3]),b[4],0,'#ffc933')}
-    const[a,b]=l.goal;bar(px(a[0]),py(a[1]),px(b[0]),py(b[1]),'base');tank(px(a[0]),py(a[1]),px(b[0]),py(b[1]),l.P?.08:.7,.1,l.ecc,l.osc?0:null);
     if(mode==='res')labels();
     const numeri=mode==='res'?rotte.slice(0,8):[];
-    for(const p of nodes()){const k=anchor(...p)||p[1]===a[1]&&(p[0]===a[0]||p[0]===b[0]);dot(px(p[0]),py(p[1]),S*(k?.2:.15),k?'#ffc933':'#fff6e6','#23303f')}
+    for(const p of nodes()){const k=anchor(...p)||l.goal.some(g=>g[0]===p[0]&&g[1]===p[1]);dot(px(p[0]),py(p[1]),S*(k?.2:.15),k?'#ffc933':'#fff6e6','#23303f')}
     numeri.forEach((r,i)=>{const b=bars()[r.i],x=px((b[0]+b[2])/2),y=py((b[1]+b[3])/2);dot(x,y,i?10:13,i?'#fff6e6':'#ffc933','#23303f');text(i+1,x,y,i?13:16)});
-    if(!bars().length&&!drag&&mode==='build'){const t=calm?1:Math.min(1,(now%2200)/1300),g0=l.goal[0],f=[...l.found.map(x=>[x,0]),...(l.ganci||[])].reduce((m,x)=>Math.hypot(x[0]-g0[0],x[1]-g0[1])<Math.hypot(m[0]-g0[0],m[1]-g0[1])?x:m),gl=Math.hypot(g0[0]-f[0],g0[1]-f[1]),gk=Math.min(1,3.3/gl),q=[Math.round(f[0]+(g0[0]-f[0])*gk),Math.round(f[1]+(g0[1]-f[1])*gk)],x=px(f[0]+(q[0]-f[0])*t),y=py(f[1]+(q[1]-f[1])*t);X.setLineDash([7,7]);X.strokeStyle='#fff';X.lineWidth=4;X.beginPath();X.moveTo(px(f[0]),py(f[1]));X.lineTo(x,y);X.stroke();X.setLineDash([]);dot(x,y,S*.3,'#ffffffb0','#23303f')}
+    if(!bars().length&&!drag&&mode==='build'){const t=calm?1:Math.min(1,(now%2200)/1300),g0=l.goal[0]||[Math.round((l.linea[0]+l.linea[2])/2),Math.round((l.linea[1]+l.linea[3])/2)],f=[...l.found.map(x=>[x,0]),...(l.ganci||[])].reduce((m,x)=>Math.hypot(x[0]-g0[0],x[1]-g0[1])<Math.hypot(m[0]-g0[0],m[1]-g0[1])?x:m),gl=Math.hypot(g0[0]-f[0],g0[1]-f[1]),gk=Math.min(1,3.3/gl),q=[Math.round(f[0]+(g0[0]-f[0])*gk),Math.round(f[1]+(g0[1]-f[1])*gk)],x=px(f[0]+(q[0]-f[0])*t),y=py(f[1]+(q[1]-f[1])*t);X.setLineDash([7,7]);X.strokeStyle='#fff';X.lineWidth=4;X.beginPath();X.moveTo(px(f[0]),py(f[1]));X.lineTo(x,y);X.stroke();X.setLineDash([]);dot(x,y,S*.3,'#ffffffb0','#23303f')}
     if(drag&&drag.n&&Math.hypot(drag.x-drag.sx,drag.y-drag.sy)*S>=14){const t=drag.to||[drag.x,drag.y],q=[...drag.n,...t],L=len(q),m=MAT[st.mat],no=L>LMAX+.01||cost(bars())+L*m.cost>l.budget;
       X.globalAlpha=drag.to?1:.5;bar(px(q[0]),py(q[1]),px(q[2]),py(q[3]),st.mat,no?'#d43d2a':0);X.globalAlpha=1;
       if(drag.to){dot(px(t[0]),py(t[1]),S*.45,'#ffc93360',no?'#d43d2a':'#23303f');
@@ -432,7 +499,7 @@ function tick(now){
   const el=Math.min(.04,(now-prev)/1000||0);prev=now;
   const rep=mode==='replay';
   if((mode==='run'||rep)&&sim){const dt=el*(rep?(sim.t<shot.slow?.12:.3):st.vel||1);acc+=dt;while(acc>DT){step(sim);acc-=DT;if(sim.over&&!overT)overT=sim.t}
-    for(const r of sim.ev.splice(0)){if(!rep&&r.src>=0)rotte.push({i:r.src,mt:r.mt,L:r.L,c:r.comp,b:r.buck,p:r.p});const a=sim.n[r.e.i],b=sim.n[r.e.j],an=-Math.atan2(b.y-a.y,b.x-a.x);marks.push([(a.x+b.x)/2,(a.y+b.y)/2]);for(const k of[.25,.75])debris.push({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,vx:(k-.5)*4,vy:2,a:an,w:(k-.5)*9,l:r.L*.45,mt:r.mt})}
+    for(const r of sim.ev.splice(0)){if(!rep&&r.src>=0)rotte.push({i:r.src,mt:r.mt,L:r.L,c:r.comp,b:r.buck,f:r.flex,p:r.p});const a=sim.n[r.e.i],b=sim.n[r.e.j],an=-Math.atan2(b.y-a.y,b.x-a.x);marks.push([(a.x+b.x)/2,(a.y+b.y)/2]);for(const k of[.25,.75])debris.push({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,vx:(k-.5)*4,vy:2,a:an,w:(k-.5)*9,l:r.L*.45,mt:r.mt})}
     for(const q of debris){q.vy-=9.81*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=q.w*dt}
     debris=debris.filter(q=>q.y>-6);
     $('il').textContent=rep?'Al rallentatore':sim.p>=1?'Oltre l’obiettivo':'Collaudo';$('iv').textContent=pct(sim.p)+'%';$('rl').textContent=l0(LV());$('rv').textContent=val(LV(),sim.p);
@@ -440,7 +507,7 @@ function tick(now){
     else if(sim.over){endT+=dt;if(endT>(sim.cap?.2:1.6))finish()}}
   draw(now);requestAnimationFrame(tick);
 }
-const l0=l=>l.A?l.P?'Sisma e carico':'Accelerazione al suolo':l.q?l.P?'Vento e carico':'Raffica di vento':'Carico';
+const l0=l=>l.linea?{treno:l.A?'Treno e sisma':'Treno',valanga:'Pressione della neve',diga:'Spinta dell’acqua',frana:'Massi'}[l.k]:l.A?l.P?'Sisma e carico':'Accelerazione al suolo':l.q?l.P?'Vento e carico':'Raffica di vento':'Carico';
 const boot=o=>{load(o);ui();size();hint();new ResizeObserver(()=>size()).observe(cv.parentElement);requestAnimationFrame(tick)};
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
