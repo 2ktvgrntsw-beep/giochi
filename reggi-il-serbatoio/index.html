@@ -234,7 +234,8 @@ function step(s){
 /*END*/
 {
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d');
-let azzerate=false,st={v:2,lv:0,mat:'legno',d:LEVELS.map(()=>[]),best:LEVELS.map(()=>0),stars:LEVELS.map(()=>[0,0,0]),tr:LEVELS.map(()=>[0,0,0])};
+const vuoto=()=>({v:2,lv:0,mat:'legno',d:LEVELS.map(()=>[]),best:LEVELS.map(()=>0),stars:LEVELS.map(()=>[0,0,0]),tr:LEVELS.map(()=>[0,0,0])});
+let azzerate=false,st=vuoto();
 // I salvataggi con meno livelli (la prima versione ne aveva 3) si completano con valori vuoti.
 const load=o=>{if(!o||!Array.isArray(o.d))return;const f=(a,b)=>b.map((v,i)=>Array.isArray(a)&&a[i]!=null?a[i]:v);
   // v 2: materiali, lunghezze, snervamento e traguardi nuovi, stelle e primati ripartono da zero (le strutture restano)
@@ -248,22 +249,25 @@ const euro=v=>v.toLocaleString('it-IT')+' €',px=x=>ox+x*S,py=y=>gy-y*S;
 const say=(t,ms=2600)=>{$('toast').textContent=t;clearTimeout(toastT);if(ms)toastT=setTimeout(()=>{$('toast').textContent='';hint()},ms)};
 /* ---------- archivio: strutture salvate per livello e copia di sicurezza ---------- */
 const MAXS=8,salvati=()=>((st.salv=st.salv||{})[st.lv]=st.salv[st.lv]||[]),firma=d=>d.map(b=>{const a=b[0]+','+b[1],c=b[2]+','+b[3];return(a<c?a+c:c+a)+b[4]}).sort().join(' ');
-let sicuro=-1,arrivo=null;
+let sicuro=-1,arrivo=null,zero=false;
 const mini=d=>{const l=LV(),h=l.top+2.4,q=(x,y)=>`${x} ${h-y-.5}`;return`<svg viewBox="-.5 0 11 ${h}" aria-hidden="true">${[...d,...(l.goal.length?[[...l.goal[0],...l.goal[1],'base']]:[])].map(b=>`<path d="M${q(b[0],b[1])}L${q(b[2],b[3])}" stroke="${MAT[b[4]].col}" stroke-width=".28" stroke-linecap="round"/>`).join('')}${l.goal.length?`<rect x="${(l.goal[0][0]+l.goal[1][0])/2-.9}" y="${h-l.goal[0][1]-2}" width="1.8" height="1.4" rx=".2" fill="#fffaf0" stroke="#23303f" stroke-width=".12"/>`:''}</svg>`};
 const giorno=t=>t?new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
-function archivio(o){if(o)schede(false);$('archivio').hidden=!o;$('arch').setAttribute('aria-expanded',o);$('arch').textContent=o?'Chiudi':'Salva';if(!o){sicuro=-1;arrivo=null;return}
+function archivio(o){if(o)schede(false);$('archivio').hidden=!o;$('arch').setAttribute('aria-expanded',o);$('arch').textContent=o?'Chiudi':'Salva';if(!o){sicuro=-1;arrivo=null;zero=false;return}
   const L=salvati(),f=firma(bars()),gia=L.some(q=>firma(q.d)===f);
-  $('archivio').innerHTML=arrivo?`<h2>Ripristinare questa copia?</h2><p>Contiene ${arrivo.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle e ${Object.values(arrivo.salv).flat().length} strutture salvate. <b>Sostituisce tutto quello che c’è ora</b> (${st.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle).</p><div class="fila"><button data-a="si" class="no">Sostituisci</button><button data-a="annulla">Annulla</button></div>`:
+  $('archivio').innerHTML=zero?`<h2>Cancellare tutto?</h2><p>Spariscono stelle, traguardi, record e strutture di tutti i ${LEVELS.length} livelli, comprese quelle salvate. <b>Non si può annullare.</b> Per conservarle, crea prima una copia.</p><div class="fila"><button data-a="cancella" class="no">Cancella tutto</button><button data-a="copia">Crea copia</button><button data-a="annulla">Annulla</button></div>`:arrivo?`<h2>Ripristinare questa copia?</h2><p>Contiene ${arrivo.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle e ${Object.values(arrivo.salv).flat().length} strutture salvate. <b>Sostituisce tutto quello che c’è ora</b> (${st.stars.flat().reduce((a,b)=>a+(b?1:0),0)} stelle).</p><div class="fila"><button data-a="si" class="no">Sostituisci</button><button data-a="annulla">Annulla</button></div>`:
   `<h2>Strutture salvate: ${LV().n}</h2>${bars().length?gia?'<p>La struttura sullo schermo è già salvata.</p>':L.length>=MAXS?`<p>Hai già ${MAXS} strutture per questo livello: eliminane una per salvarne un’altra.</p>`:'<p><button data-a="salva" class="go">Salva questa struttura</button></p>':'<p>Costruisci qualcosa, poi salvala qui.</p>'}
   ${L.map((q,i)=>`<div class="slot">${mini(q.d)}<span>${euro(cost(q.d))}<small>${q.p?'regge il '+pct(q.p)+'%':'non collaudata'}${q.t?', '+giorno(q.t):''}</small></span><button data-a="apri" data-i="${i}">Apri</button><button data-a="via" data-i="${i}" ${sicuro===i?'class="no"':''}>${sicuro===i?'Confermi?':'Elimina'}</button></div>`).join('')}
-  <h2>Copia di sicurezza</h2><p>Stelle, record e strutture si salvano da soli in questo browser. Se cancelli i dati del sito si perdono: la copia li conserva in un file, utile anche per passare a un altro dispositivo.</p><div class="fila"><button data-a="copia">Crea copia</button><button data-a="leggi">Ripristina da file</button></div>`}
+  <h2>Copia di sicurezza</h2><p>Stelle, record e strutture si salvano da soli in questo browser. Se cancelli i dati del sito si perdono: la copia li conserva in un file, utile anche per passare a un altro dispositivo.</p><div class="fila"><button data-a="copia">Crea copia</button><button data-a="leggi">Ripristina da file</button></div>
+  <h2>Ricomincia da capo</h2><p>Cancella stelle e strutture di tutti i livelli e riparte dal primo.</p><div class="fila"><button data-a="zero">Ricomincia da capo</button></div>`}
 $('arch').onclick=()=>{if(mode==='run'||mode==='replay')return say('Prima ferma il collaudo');const o=$('archivio').hidden;menu(false);archivio(o)};
 $('archivio').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,i=+b.dataset.i,L=salvati();
   if(a==='salva'){const u=ult(),d=bars().map(q=>[...q]);L.unshift({d,p:u&&firma(u.d)===firma(d)?u.p:0,t:Date.now()});save()}
   if(a==='apri'){const d=L[i].d.map(q=>[...q]);vista=null;if(firma(d)!==firma(bars())){push();st.d[st.lv]=d;fresh()}sim=null;debris=[];tap=null;$('toast').textContent='';archivio(false);setMode('build');save();return say('Struttura aperta. “Annulla” riporta quella di prima')}
   if(a==='via'){if(sicuro===i){L.splice(i,1);sicuro=-1;save()}else sicuro=i}
   if(a==='copia')return copia();if(a==='leggi')return $('file').click();
-  if(a==='annulla')arrivo=null;
+  if(a==='annulla'){arrivo=null;zero=false}
+  if(a==='zero')zero=true;
+  if(a==='cancella'){st={...vuoto(),vel:st.vel||1};hist=LEVELS.map(()=>[]);save();goLevel(0);return say('Tutto cancellato: si riparte dal livello 1',4000)}
   if(a==='si'){st={...arrivo,ult:{}};hist=LEVELS.map(()=>[]);save();goLevel(st.lv);return say('Copia ripristinata')}
   archivio(true)};
 async function copia(){const nome='reggi-il-serbatoio-'+new Date().toISOString().slice(0,10)+'.json',{ult:_,...o}=st,f=new File([JSON.stringify({gioco:'reggi',dati:o})],nome,{type:'application/json'});
