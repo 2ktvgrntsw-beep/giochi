@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Reggi il serbatoio</title>
-<meta name="claude:search" content="Gioco di costruzione strutturale per telefono: si disegnano aste di legno, acciaio e cavi con il dito per sostenere un serbatoio, poi si avvia un collaudo con carico, vento o terremoto crescente fino al crollo. Ventisette livelli illustrati, budget limitato, stelle e aste colorate secondo lo sforzo. Genere puzzle di fisica, bridge builder, truss simulator.">
+<meta name="claude:search" content="Gioco di costruzione strutturale per telefono: si disegnano aste di legno, acciaio, cavo, cemento e carbonio con il dito per sostenere un serbatoio, poi si avvia un collaudo con carico, vento o terremoto crescente fino al crollo. Ventisette livelli illustrati, budget limitato, stelle e aste colorate secondo lo sforzo. Genere puzzle di fisica, bridge builder, truss simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icona-192.png"><link rel="apple-touch-icon" href="icona-180.png">
@@ -132,18 +132,18 @@ const LEVELS=[
  {k:'sisma',n:'Pendolo',goal:[[4,4],[6,4]],found:[],ganci:[[1,3],[1,7],[9,3],[9,7]],rocce:[[-9,1,7],[9,19,7]],gap:[1,9],top:8,budget:340,save:220,M:5,T:14,A:.4,P:60,obj:'60 kN + 0,40 g',pal:3,tip:'Appeso durante un terremoto: i cavi si allentano, serve chi tenga nei due versi'},
  {k:'vento',n:'Burrasca',goal:[[5,4],[7,4]],found:[0,1,2,3],gap:[3,11],top:7,budget:910,save:610,M:1,T:12,V:120,q:2.8,tank:10,P:35,obj:'120 km/h + 35 kN',pal:1,tip:'Uno sbalzo sul vuoto, con il vento che lo spinge fuori'},
  {k:'sisma',n:'Stazione',goal:[[4,6],[6,6]],found:[1,2,8],varco:[3,0,7,4],top:8,budget:690,save:460,M:3,T:14,A:.25,P:30,obj:'30 kN + 0,25 g',pal:2,tip:'Varco libero, un appoggio in meno a destra e il terreno che trema'},
- {k:'carico',n:'Pilastri',mat:['cemento'],goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:510,save:410,M:2,T:10,P:300,obj:'300 kN',pal:2,tip:'Cemento armato: fortissimo se lo schiacci, si spezza se lo tiri'},
- {k:'carico',n:'Arco',mat:['cemento'],goal:[[4,4],[6,4]],found:[0,1,9,10],gap:[1,9],top:7,budget:590,save:480,M:2,T:10,P:260,obj:'260 kN',pal:0,tip:'Un arco lavora tutto in compressione, ma il cemento pesa: conta anche quello'},
- {k:'carico',n:'Slancio',mat:['carbonio'],goal:[[6,4],[8,4]],found:[],ganci:[[1,1],[1,4],[1,7]],rocce:[[-9,1,7]],gap:[1,19],top:8,budget:1040,save:570,M:1,T:10,P:90,obj:'90 kN',pal:3,tip:'Sbalzo di 7 metri: il carbonio è leggero e tira molto, ma costa'},
- {k:'vento',n:'Antenna',mat:['carbonio'],goal:[[4,9],[6,9]],found:[3,4,5,6,7],top:10,budget:760,save:510,M:1,T:12,V:110,q:2.1,tank:8,obj:'110 km/h',pal:1,tip:'Nove metri nel vento: ogni asta esposta ne raccoglie altro'},
- {k:'sisma',n:'Massa',mat:['cemento','carbonio'],goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:830,save:390,M:4,T:14,A:.25,P:80,obj:'80 kN + 0,25 g',pal:2,tip:'Il terremoto spinge in proporzione alla massa: il cemento costa poco ma pesa'},
- {k:'carico',n:'Valico',mat:['cemento','carbonio'],goal:[[4,5],[6,5]],found:[0,1,9,10],varco:[2,0,8,3],top:8,budget:580,save:480,M:2,T:12,P:80,osc:.9,per:2.4,obj:'80 kN mobili',pal:0,tip:'Varco largo e peso che corre: arco, travatura o tutti e due?'},
+ {k:'carico',n:'Pilastri',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:510,save:410,M:2,T:10,P:300,obj:'300 kN',pal:2,tip:'Cemento armato: fortissimo se lo schiacci, si spezza se lo tiri'},
+ {k:'carico',n:'Arco',goal:[[4,4],[6,4]],found:[0,1,9,10],gap:[1,9],top:7,budget:590,save:480,M:2,T:10,P:260,obj:'260 kN',pal:0,tip:'Un arco lavora tutto in compressione, ma il cemento pesa: conta anche quello'},
+ {k:'carico',n:'Slancio',goal:[[6,4],[8,4]],found:[],ganci:[[1,1],[1,4],[1,7]],rocce:[[-9,1,7]],gap:[1,19],top:8,budget:1040,save:570,M:1,T:10,P:90,obj:'90 kN',pal:3,tip:'Sbalzo di 7 metri: il carbonio è leggero e tira molto, ma costa'},
+ {k:'vento',n:'Antenna',goal:[[4,9],[6,9]],found:[3,4,5,6,7],top:10,budget:760,save:510,M:1,T:12,V:110,q:2.1,tank:8,obj:'110 km/h',pal:1,tip:'Nove metri nel vento: ogni asta esposta ne raccoglie altro'},
+ {k:'sisma',n:'Massa',goal:[[4,6],[6,6]],found:[3,4,5,6,7],top:8,budget:830,save:390,M:4,T:14,A:.25,P:80,obj:'80 kN + 0,25 g',pal:2,tip:'Il terremoto spinge in proporzione alla massa: il cemento costa poco ma pesa'},
+ {k:'carico',n:'Valico',goal:[[4,5],[6,5]],found:[0,1,9,10],varco:[2,0,8,3],top:8,budget:580,save:480,M:2,T:12,P:80,osc:.9,per:2.4,obj:'80 kN mobili',pal:0,tip:'Varco largo e peso che corre: arco, travatura o tutti e due?'},
  // linea: tratto da coprire con aste rigide (binario, muro, tetto); il carico ci cade sopra anche tra i nodi. T: secondi per arrivare al 100%, a corse del 25%. vieta: zone dove non si costruisce. casa: chi si protegge
- {k:'treno',n:'Ferrovia',mat:['cemento'],goal:[],linea:[1,4,9,4],nl:'binario',found:[],ganci:[[1,1],[1,4],[9,1],[9,4]],rocce:[[-9,1,4],[9,19,4]],gap:[1,9],top:8,budget:590,save:490,T:12,P:22,un:'kN per asse',obj:'22 kN per asse',pal:3,tip:'Copri il binario tratteggiato: a ogni passaggio il treno pesa di più'},
- {k:'valanga',n:'Valanga',mat:['cemento'],goal:[],linea:[4,0,4,4],nl:'muro',casa:8.5,found:[4,5,6,7],vieta:[[-9,0,4,9]],top:6,budget:420,save:290,T:12,P:30,un:'kN/m',obj:'30 kN/m',pal:3,tip:'La neve colpisce il muro anche tra un nodo e l’altro: tratti corti, puntelli dietro'},
- {k:'diga',n:'Diga',mat:['cemento'],goal:[],linea:[3,0,3,6],nl:'muro',casa:8.8,found:[3,4,5,6,7],vieta:[[-9,0,3,9]],top:7,budget:590,save:490,T:12,P:40,un:'kN/m al piede',obj:'40 kN/m al piede',pal:1,tip:'L’acqua spinge in proporzione alla profondità: rinforza in basso'},
- {k:'frana',n:'Frana',mat:['cemento','carbonio'],goal:[],linea:[2,4,8,4],nl:'tetto',casa:5,found:[1,2,3,7,8,9],vieta:[[3,0,7,3]],top:6,budget:1160,save:910,T:12,P:60,un:'kN a colpo',obj:'60 kN a colpo',pal:0,tip:'I massi cadono ovunque sul tetto: colpi brevi, quasi sempre tra due nodi'},
- {k:'treno',n:'Espresso',mat:['cemento','carbonio'],goal:[],linea:[1,4,9,4],nl:'binario',found:[1,2,8],rocce:[],varco:[3,0,7,3],top:8,budget:1240,save:970,T:12,P:14,A:.2,un:'kN per asse',obj:'14 kN per asse + 0,20 g',pal:2,tip:'Un treno sopra, uno sotto e il terremoto: ogni chilo in più lo paghi due volte'}];
+ {k:'treno',n:'Ferrovia',goal:[],linea:[1,4,9,4],nl:'binario',found:[],ganci:[[1,1],[1,4],[9,1],[9,4]],rocce:[[-9,1,4],[9,19,4]],gap:[1,9],top:8,budget:590,save:490,T:12,P:22,un:'kN per asse',obj:'22 kN per asse',pal:3,tip:'Copri il binario tratteggiato: a ogni passaggio il treno pesa di più'},
+ {k:'valanga',n:'Valanga',goal:[],linea:[4,0,4,4],nl:'muro',casa:8.5,found:[4,5,6,7],vieta:[[-9,0,4,9]],top:6,budget:420,save:290,T:12,P:30,un:'kN/m',obj:'30 kN/m',pal:3,tip:'La neve colpisce il muro anche tra un nodo e l’altro: tratti corti, puntelli dietro'},
+ {k:'diga',n:'Diga',goal:[],linea:[3,0,3,6],nl:'muro',casa:8.8,found:[3,4,5,6,7],vieta:[[-9,0,3,9]],top:7,budget:590,save:490,T:12,P:40,un:'kN/m al piede',obj:'40 kN/m al piede',pal:1,tip:'L’acqua spinge in proporzione alla profondità: rinforza in basso'},
+ {k:'frana',n:'Frana',goal:[],linea:[2,4,8,4],nl:'tetto',casa:5,found:[1,2,3,7,8,9],vieta:[[3,0,7,3]],top:6,budget:1160,save:910,T:12,P:60,un:'kN a colpo',obj:'60 kN a colpo',pal:0,tip:'I massi cadono ovunque sul tetto: colpi brevi, quasi sempre tra due nodi'},
+ {k:'treno',n:'Espresso',goal:[],linea:[1,4,9,4],nl:'binario',found:[1,2,8],rocce:[],varco:[3,0,7,3],top:8,budget:1240,save:970,T:12,P:14,A:.2,un:'kN per asse',obj:'14 kN per asse + 0,20 g',pal:2,tip:'Un treno sopra, uno sotto e il terremoto: ogni chilo in più lo paghi due volte'}];
 // Carico sulla linea al tempo tt: pt=[[distanza dall'inizio, kN]…], q=kN/m in funzione della distanza. f: frazione della corsa in atto, w: suo peso
 const ASSI=[[0,1],[-1.1,1],[-2.5,.6],[-3.6,.6],[-4.9,.6],[-6,.6]],MASSI=[.55,.2,.82,.37,.68],LAM=lv=>Math.hypot(lv.linea[2]-lv.linea[0],lv.linea[3]-lv.linea[1]);
 function carico(lv,tt){const g=Math.max(0,tt)/lv.T*4,k=Math.floor(g),f=g-k,w=(k+1)/4,L=LAM(lv),o={f,w,k,pt:[],q:null,testa:0};
@@ -156,7 +156,7 @@ function carico(lv,tt){const g=Math.max(0,tt)/lv.T*4,k=Math.floor(g),f=g-k,w=(k+
 const inLinea=(lv,q)=>{if(!lv.linea)return null;const[a,b,c,d]=lv.linea,L=LAM(lv),ux=(c-a)/L,uy=(d-b)/L,p=(x,y)=>Math.abs((x-a)*uy-(y-b)*ux)>1e-6?null:(x-a)*ux+(y-b)*uy,s0=p(q[0],q[1]),s1=p(q[2],q[3]);
   return s0===null||s1===null||Math.min(s0,s1)<-1e-6||Math.max(s0,s1)>L+1e-6?null:[s0,s1]};
 const coperta=(lv,bs)=>{if(!lv.linea)return true;let t=0;for(const b of bs){const s=inLinea(lv,b);if(s&&MAT[b[4]].F)t+=Math.abs(s[1]-s[0])}return t>LAM(lv)-1e-6};
-const mats=lv=>['legno','acciaio','cavo',...(lv.mat||[])];
+const mats=()=>Object.keys(MAT).filter(k=>k!=='base');
 const ancora=(lv,x,y)=>y===0&&lv.found.includes(x)||!!lv.ganci&&lv.ganci.some(g=>g[0]===x&&g[1]===y);
 // Il segmento passa dentro il rettangolo? Toccarne il bordo non conta.
 function entra(q,[a,b,c,d]){let t0=0,t1=1;for(const[p,v,lo,hi]of[[q[0],q[2]-q[0],a,c],[q[1],q[3]-q[1],b,d]]){if(!v){if(p<=lo||p>=hi)return false;continue}let u=(lo-p)/v,w=(hi-p)/v;if(u>w)[u,w]=[w,u];t0=Math.max(t0,u);t1=Math.min(t1,w)}return t1-t0>1e-9}
@@ -221,9 +221,11 @@ function step(s){
 /*END*/
 {
 const $=i=>document.getElementById(i),cv=$('c'),X=cv.getContext('2d');
-let st={lv:0,mat:'legno',d:LEVELS.map(()=>[]),best:LEVELS.map(()=>0),stars:LEVELS.map(()=>[0,0,0])};
+let azzerate=false,st={v:2,lv:0,mat:'legno',d:LEVELS.map(()=>[]),best:LEVELS.map(()=>0),stars:LEVELS.map(()=>[0,0,0])};
 // I salvataggi con meno livelli (la prima versione ne aveva 3) si completano con valori vuoti.
 const load=o=>{if(!o||!Array.isArray(o.d))return;const f=(a,b)=>b.map((v,i)=>Array.isArray(a)&&a[i]!=null?a[i]:v);
+  // v 2: cemento e carbonio in tutti i livelli e budget nuovi, stelle e primati ripartono da zero (le strutture restano)
+  if(!(o.v>=2)){azzerate=(o.stars||[]).flat().some(x=>x);o={...o,v:2,stars:[],best:[]}}
   st={...st,...o,d:f(o.d,st.d),best:f(o.best,st.best),stars:f(o.stars,st.stars)};if(!LEVELS[st.lv])st.lv=0;if(!mats(LEVELS[st.lv]).includes(st.mat))st.mat='legno'};
 try{load(JSON.parse(localStorage.getItem('reggi1')))}catch(e){}
 const save=()=>{try{localStorage.setItem('reggi1',JSON.stringify(st))}catch(e){}};
@@ -257,7 +259,8 @@ const scarica=f=>{const a=document.createElement('a');a.href=URL.createObjectURL
 // Da un file si accettano solo i campi conosciuti, con i tipi giusti.
 function pulisci(j){if(!j||j.gioco!=='reggi'||!j.dati||!Array.isArray(j.dati.d))return null;const o=j.dati,arr=v=>Array.isArray(v)?v:[],n=v=>Number.isFinite(v)&&v>=0?v:0;
   const asta=lv=>b=>Array.isArray(b)&&b.length===5&&[0,1,2,3].every(i=>Number.isInteger(b[i])&&b[i]>=0&&b[i]<=10)&&len(b)>0&&len(b)<=LMAX+.01&&mats(lv).includes(b[4]),asteOk=(v,i)=>arr(v).filter(asta(LEVELS[i])).slice(0,200).map(b=>[...b]);
-  return{lv:LEVELS[o.lv]?o.lv:0,mat:['legno','acciaio','cavo'].includes(o.mat)?o.mat:'legno',vel:[1,2,4].includes(o.vel)?o.vel:1,d:LEVELS.map((_,i)=>asteOk(o.d[i],i)),best:LEVELS.map((_,i)=>n(arr(o.best)[i])),stars:LEVELS.map((_,i)=>[0,1,2].map(k=>arr(arr(o.stars)[i])[k]?1:0)),
+  if(!(o.v>=2)){o.stars=[];o.best=[]}
+  return{v:2,lv:LEVELS[o.lv]?o.lv:0,mat:mats().includes(o.mat)?o.mat:'legno',vel:[1,2,4].includes(o.vel)?o.vel:1,d:LEVELS.map((_,i)=>asteOk(o.d[i],i)),best:LEVELS.map((_,i)=>n(arr(o.best)[i])),stars:LEVELS.map((_,i)=>[0,1,2].map(k=>arr(arr(o.stars)[i])[k]?1:0)),
     salv:Object.fromEntries(LEVELS.map((_,i)=>[i,arr(o.salv&&o.salv[i]).slice(0,MAXS).map(q=>({d:asteOk(q&&q.d,i),p:n(q&&q.p),t:n(q&&q.t)})).filter(q=>q.d.length)]))}}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o=null;try{if(f.size<2e6)o=pulisci(JSON.parse(await f.text()))}catch(_){}if(!o){archivio(false);return say('Il file non è una copia di Reggi il serbatoio',4000)}arrivo=o;archivio(true)};
 const hint=()=>{if(mode==='build'&&!bars().length)say(st.lv?LV().tip:'Trascina il dito da un punto giallo a un altro punto',0)};
@@ -274,14 +277,14 @@ const scheda=k=>{const m=MAT[k];return`${m.b||m.n}: tira ${m.T} kN, `+(m.C?`spin
 // Scheda di confronto: valori del gioco, gli stessi che usa il solutore
 const USO={legno:'Puntoni corti ed economici. Sopra i 2 m si piega: accorcialo con un nodo in mezzo. In trazione è il suo lato debole (nodi del legno).',acciaio:'Tiene in tutti i versi. Usalo per le aste lunghe compresse e dove il legno cede.',cavo:'Solo per tirare, ed è il più conveniente. Se lo comprimi si affloscia. Mai per binari, muri o tetti.',cemento:'Pilastri, archi e muri: schiacciato è il migliore. Tirato si spezza subito, e il suo peso carica la struttura e il terremoto.',carbonio:'Tiranti molto carichi e travi inflesse, dove il peso conta: sbalzi e terremoti. Compresso e lungo si piega.'};
 function schede(o){$('schede').hidden=!o;$('sel').setAttribute('aria-expanded',o);if(!o)return;const ks=mats(LV()),mx=f=>Math.max(...ks.map(k=>f(MAT[k]))),rg=(t,f,col,un,m,z)=>`<dt>${t}</dt><dd><i style="width:${f(m)/z*100}%;background:${col}"></i></dd><b>${f(m)?Math.round(f(m))+' '+un:'no'}</b>`,C=L=>m=>m.C?cLim(m,L):0,zt=mx(m=>m.T),zc=mx(C(1)),zf=mx(m=>m.F),zp=mx(m=>m.m);
-  $('schede').innerHTML=`<h2>Materiali di questo livello</h2><p>Trazione: l’asta viene tirata. Compressione: viene schiacciata, e più è lunga prima si piega. Flessione: il carico cade tra i due nodi e la incurva; succede solo su binari, muri e tetti. Tocca per chiudere.</p><div class="sch">${ks.map(k=>{const m=MAT[k];return`<section><h3><i style="background:${m.col}"></i>${m.n} <small>${m.cost} €/m</small></h3><dl>${rg('Trazione',m=>m.T,'#1f6fc4','kN',m,zt)}${rg('Compressione, 1 m',C(1),'#d43d2a','kN',m,zc)}${rg('Compressione, 2 m',C(2),'#d43d2a','kN',m,zc)}${rg('Compressione, 4 m',C(4),'#d43d2a','kN',m,zc)}${rg('Flessione',m=>m.F,'#e39a1c','kN·m',m,zf)}${rg('Peso',m=>m.m*1000,'#6b7480','kg/m',m,zp*1000)}</dl><p>${USO[k]}</p></section>`}).join('')}</div>`;$('schede').scrollTop=0}
+  $('schede').innerHTML=`<h2>Materiali</h2><p>Trazione: l’asta viene tirata. Compressione: viene schiacciata, e più è lunga prima si piega. Flessione: il carico cade tra i due nodi e la incurva; succede solo su binari, muri e tetti. Tocca per chiudere.</p><div class="sch">${ks.map(k=>{const m=MAT[k];return`<section><h3><i style="background:${m.col}"></i>${m.n} <small>${m.cost} €/m</small></h3><dl>${rg('Trazione',m=>m.T,'#1f6fc4','kN',m,zt)}${rg('Compressione, 1 m',C(1),'#d43d2a','kN',m,zc)}${rg('Compressione, 2 m',C(2),'#d43d2a','kN',m,zc)}${rg('Compressione, 4 m',C(4),'#d43d2a','kN',m,zc)}${rg('Flessione',m=>m.F,'#e39a1c','kN·m',m,zf)}${rg('Peso',m=>m.m*1000,'#6b7480','kg/m',m,zp*1000)}</dl><p>${USO[k]}</p></section>`}).join('')}</div>`;$('schede').scrollTop=0}
 $('sel').onclick=()=>{const o=$('schede').hidden;menu(false);archivio(false);schede(o)};$('schede').onclick=()=>schede(false);
 const peso=bs=>bs.reduce((s,b)=>s+len(b)*MAT[b[4]].m*G,0);
 function ui(){
   const sta=i=>`<span class="st">${st.stars[i].map(x=>x?'★':'☆').join('')}</span>`,n3=i=>st.stars[i].reduce((a,b)=>a+b);
   $('lv').innerHTML=`${st.lv+1}. ${LV().n} ${sta(st.lv)} ▾`;$('lv').setAttribute('aria-label',`Livello ${st.lv+1}, ${LV().n}, ${n3(st.lv)} stelle su 3. Cambia livello`);
   $('lista').innerHTML=LEVELS.map((l,i)=>`<button data-i="${i}" aria-current="${i===st.lv}" aria-label="${l.n}, ${n3(i)} stelle su 3">${i+1}. ${l.n} ${sta(i)}<small>${l.tip}</small></button>`).join('');
-  $('mats').className=LV().mat?'piu':'';$('mats').innerHTML=mats(LV()).map(k=>`<button data-m="${k}" aria-pressed="${st.mat===k}"><i style="background:${MAT[k].col};box-shadow:0 0 0 1px #fff8"></i>${MAT[k].b||MAT[k].n}<small>${MAT[k].cost} €/m</small></button>`).join('')+`<button id="del" ${sel<0?'disabled':''}><i style="background:${sel<0?'var(--red)':'#fff'}"></i>Elimina<small>asta scelta</small></button>`;
+  $('mats').className='piu';$('mats').innerHTML=mats(LV()).map(k=>`<button data-m="${k}" aria-pressed="${st.mat===k}"><i style="background:${MAT[k].col};box-shadow:0 0 0 1px #fff8"></i>${MAT[k].b||MAT[k].n}<small>${MAT[k].cost} €/m</small></button>`).join('')+`<button id="del" ${sel<0?'disabled':''}><i style="background:${sel<0?'var(--red)':'#fff'}"></i>Elimina<small>asta scelta</small></button>`;
   $('sel').innerHTML=(sel>=0?desc(sel):scheda(st.mat))+' <u>Confronta</u>';
   $('stop').textContent=mode==='replay'?'Chiudi il replay':'Ferma il collaudo';
   $('build').hidden=mode!=='build';$('run').hidden=mode!=='run'&&mode!=='replay';$('res').hidden=mode!=='res';
@@ -508,7 +511,7 @@ function tick(now){
   draw(now);requestAnimationFrame(tick);
 }
 const l0=l=>l.linea?{treno:l.A?'Treno e sisma':'Treno',valanga:'Pressione della neve',diga:'Spinta dell’acqua',frana:'Massi'}[l.k]:l.A?l.P?'Sisma e carico':'Accelerazione al suolo':l.q?l.P?'Vento e carico':'Raffica di vento':'Carico';
-const boot=o=>{load(o);ui();size();hint();new ResizeObserver(()=>size()).observe(cv.parentElement);requestAnimationFrame(tick)};
+const boot=o=>{load(o);ui();size();hint();if(azzerate){save();say('Cemento e carbonio in tutti i livelli, budget nuovi: le stelle ripartono da zero. Le tue strutture ci sono ancora.',8000)}new ResizeObserver(()=>size()).observe(cv.parentElement);requestAnimationFrame(tick)};
 window.claude?.hot?.snapshot?.(()=>st);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
